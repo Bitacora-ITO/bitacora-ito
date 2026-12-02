@@ -78,6 +78,7 @@ La aplicación está publicada en Vercel y se genera también como APK para Andr
 | Diseño de la prueba de usuarios y sesión piloto | 9 | Entregado |
 | Prueba de usuarios: sesión 2 y cierre con resultados | 10 | Entregado |
 | Mejoras de la prueba de usuarios aplicadas en la app (versión 3) | 11 | Entregado |
+| Avance funcional robustecido: reglas, mensajes, borrado lógico y pruebas de rotura (versión 4) | 12 | Entregado |
 | MVP validado con inspectores | 12 | Pendiente |
 
 ## Stack tecnológico
@@ -126,6 +127,7 @@ bitacora-ito/
 │   ├── etica.md
 │   ├── prueba-usuarios.md   Diseño de la prueba, perfiles, plan y sesión piloto
 │   ├── pauta-validacion.md  Pauta que se lee en cada sesión
+│   ├── robustecimiento.md   Reglas, mensajes y pruebas de rotura (versión 4)
 │   └── manual-instalacion.md
 ├── src/                     Código de la aplicación
 ├── public/                  Archivos estáticos y plantilla Excel del catálogo
