@@ -362,3 +362,18 @@ Migración `supabase/migrations/0002_consolidacion_y_catalogo.sql`. Solo agrega:
 4. El correlativo del consolidado es `contrato.ultimo_correlativo + 1`. Nunca retrocede: si el administrador publica un Excel con un número menor, se conserva el de la nube.
 5. Solo turno de día.
 6. Publicar el catálogo no borra nada. Lo que ya no va queda como no vigente o inactivo.
+
+## 11. Cambios de la versión 4 (avance funcional robustecido)
+
+Migración `supabase/migrations/0003_reglas_registro.sql`, aplicada en Supabase el 27-11-2026. Solo agrega reglas: no borra ni cambia columnas. Las mismas reglas se revisan en el teléfono antes de guardar, así que el inspector ve el aviso antes de que la base lo rechace. El detalle está en [robustecimiento.md](robustecimiento.md).
+
+**Reglas nuevas del registro de avance**
+
+1. La `descripcion` tiene de 5 a 500 caracteres cuando hubo trabajos. Si el área quedó «sin actividad», no lleva descripción.
+2. Un registro de avance admite **máximo 10 fotografías**. Las alertas no tienen tope.
+3. `latitud` y `longitud` van las dos o ninguna, y dentro de su rango.
+4. `registrado_en` no puede quedar en el futuro (se aceptan 10 minutos de margen por si el reloj del teléfono está adelantado).
+
+**Quitar y restaurar (borrado lógico)**
+
+«Quitar» ya no borra el registro: lo pasa, con sus fotos, a la lista «Quitados de esta área» del teléfono, con la hora en que se quitó. Desde ahí se puede **restaurar** mientras el reporte siga editable. Lo quitado no se cuenta en el turno, no sale en el PDF y no se sube a la nube. Conservar esa marca también en la nube queda pendiente.

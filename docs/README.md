@@ -36,6 +36,15 @@ El tipo de solución dominante es la **automatización**, sostenida por una capa
 
 ## Estado actual
 
+**Versión 4: avance funcional robustecido (publicada en Vercel el 27-11-2026).** El registro de avance, lo que más usa el inspector, ahora valida lo que entra, avisa con mensajes propios cuando algo falla y resistió los intentos de rotura:
+
+- **Operación principal:** crear, leer y editar registros, y **quitar con borrado lógico**: lo quitado pasa a «Quitados de esta área» y se puede restaurar mientras el reporte siga editable.
+- **Validaciones:** descripción de 5 a 500 caracteres con contador, máximo 10 fotos por registro y aviso si el registro no existe. Las reglas viven en un solo archivo (`src/lib/reglas.ts`) y la base de datos las repite (migración `0003`, aplicada en Supabase).
+- **Mensajes y estados:** la pantalla Turno resuelve sus cuatro estados (cargando, vacío, con datos y error con «Reintentar») y los errores de cámara, dictado y envío muestran mensajes escritos por el equipo.
+- **Pruebas de rotura:** los 5 intentos de la pauta y 3 propios. El de «enviar dos veces» encontró que se guardaba doble; quedó corregido.
+
+El detalle, la tabla de reglas y las capturas están en [robustecimiento.md](robustecimiento.md).
+
 **Versión 3: mejoras de la prueba de usuarios (publicada en Vercel el 22-11-2026).** Los 7 cambios comprometidos al cerrar la [prueba de usuarios](prueba-usuarios.md#6-cierre-de-la-prueba) ya están en la app:
 
 - **Turno:** aviso «Paso 1 · Inicia tu turno» con el calendario resaltado hasta marcar el inicio del ciclo 7x7; clima más discreto; «Paso 2» con «Agregar área» y «Nueva alerta» en color; botón «Registrar avance de esta área» en cada tarjeta pendiente; «Cerrar sesión» a la vista.
@@ -69,6 +78,7 @@ La aplicación está publicada en Vercel y se genera también como APK para Andr
 | Diseño de la prueba de usuarios y sesión piloto | 9 | Entregado |
 | Prueba de usuarios: sesión 2 y cierre con resultados | 10 | Entregado |
 | Mejoras de la prueba de usuarios aplicadas en la app (versión 3) | 11 | Entregado |
+| Avance funcional robustecido: reglas, mensajes, borrado lógico y pruebas de rotura (versión 4) | 12 | Entregado |
 | MVP validado con inspectores | 12 | Pendiente |
 
 ## Stack tecnológico
@@ -115,6 +125,9 @@ bitacora-ito/
 │   ├── historias.md         Historias de usuario y criterios de aceptación
 │   ├── prototipo.md         Prototipo navegable, mapas y registro de decisiones
 │   ├── etica.md
+│   ├── prueba-usuarios.md   Diseño de la prueba, perfiles, plan y sesión piloto
+│   ├── pauta-validacion.md  Pauta que se lee en cada sesión
+│   ├── robustecimiento.md   Reglas, mensajes y pruebas de rotura (versión 4)
 │   └── manual-instalacion.md
 ├── src/                     Código de la aplicación
 ├── public/                  Archivos estáticos y plantilla Excel del catálogo
@@ -153,4 +166,7 @@ Equipo N.º 1, modalidad online.
 - [Prototipo navegable: mapa de navegación, estados y registro de decisiones](prototipo.md) · [abrir en Figma](https://www.figma.com/proto/6lebHYRTbcb8f5WOnMW3pv/Sin-t%C3%ADtulo?node-id=1-2&p=f&t=XOez3IwfZ95WUirR-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=1%3A2&show-proto-sidebar=1)
 - [Análisis ético, de sostenibilidad e impacto](etica.md)
 - [Manual de instalación](manual-instalacion.md)
+- [Prueba de usuarios: diseño, perfiles, plan de levantamiento y sesión piloto](prueba-usuarios.md)
+- [Pauta de validación](pauta-validacion.md)
+- [Robustecimiento funcional: reglas, mensajes y pruebas de rotura](robustecimiento.md)
 - [Espacio del proyecto en Notion](https://app.notion.com/p/Grupo-1-08f498f17d47828ca35e8193cb6cd76c)
