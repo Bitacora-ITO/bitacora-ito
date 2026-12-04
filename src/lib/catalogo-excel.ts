@@ -87,12 +87,13 @@ const EMPRESAS_BASE: { nombre: string; tipo: TipoEmpresa }[] = [
   { nombre: "OOCC", tipo: "obras_civiles" },
 ];
 
-const USUARIOS_BASE: { nombre: string; correo: string; rol: RolApp }[] = [
-  { nombre: "Jorge Orellana S.", correo: "", rol: "inspector" },
-  { nombre: "Alberto Castillo", correo: "", rol: "inspector" },
-  { nombre: "Arnoldi Díaz", correo: "", rol: "inspector" },
-  { nombre: "Paula Rojas", correo: "projas@ejemplo.cl", rol: "jefatura" },
-  { nombre: "Administrador Bitácora", correo: "admin@ejemplo.cl", rol: "admin" },
+// Semana 10: sin correo (datos mínimos, docs/permisos.md §4). La cuenta para entrar la crea el administrador en /admin.
+const USUARIOS_BASE: { nombre: string; rol: RolApp }[] = [
+  { nombre: "Jorge Orellana S.", rol: "inspector" },
+  { nombre: "Alberto Castillo", rol: "inspector" },
+  { nombre: "Arnoldi Díaz", rol: "inspector" },
+  { nombre: "Paula Rojas", rol: "jefatura" },
+  { nombre: "Administrador Bitácora", rol: "admin" },
 ];
 
 /** Catálogo con que parte cada teléfono (semilla) y con que viene llena la plantilla publicada. */
@@ -131,7 +132,7 @@ export const ENCABEZADOS = {
   ],
   areas: ["Nombre", "Orden", "Vigente"],
   empresas: ["Nombre", "Tipo"],
-  usuarios: ["Nombre", "Correo", "Rol", "Activo"],
+  usuarios: ["Nombre", "Rol", "Activo"],
 } as const;
 
 export const TIPOS_EMPRESA: { valor: TipoEmpresa; etiqueta: string }[] = [
@@ -221,8 +222,8 @@ export function construirHojas(cat: CatalogoDatos): HojaExcel[] {
     {
       sheet: HOJAS.usuarios,
       stickyRowsCount: 1,
-      columns: [30, 30, 18, 10].map((width) => ({ width })),
-      data: [ENCABEZADOS.usuarios.map(enc), ...cat.usuarios.map((u) => [txt(u.nombre), txt(u.correo), txt(etiquetaRol(u.rol)), siNo(u.activo)])],
+      columns: [30, 18, 10].map((width) => ({ width })),
+      data: [ENCABEZADOS.usuarios.map(enc), ...cat.usuarios.map((u) => [txt(u.nombre), txt(etiquetaRol(u.rol)), siNo(u.activo)])],
     },
     {
       sheet: "Instrucciones",
@@ -233,7 +234,7 @@ export function construirHojas(cat: CatalogoDatos): HojaExcel[] {
         [txt("2. Hoja «Contrato»: una sola fila. Destinatarios separados por punto y coma (;). Hora de cierre como 19:00.")],
         [txt("3. Hoja «Áreas»: nombre, orden (número entero) y Vigente con Sí o No. Un área que ya no se usa se marca «No»: no se borra, porque hay reportes que la usan.")],
         [txt(`4. Hoja «Empresas»: nombre y tipo (${TIPOS_EMPRESA.map((t) => t.etiqueta).join(" / ")}). Una empresa que no aparezca se conserva en los reportes antiguos, pero deja de ofrecerse en los teléfonos.`)],
-        [txt(`5. Hoja «Usuarios»: nombre, correo, rol (${ROLES.map((r) => r.etiqueta).join(" / ")}) y Activo con Sí o No. Un usuario que no aparezca queda inactivo.`)],
+        [txt(`5. Hoja «Usuarios»: nombre, rol (${ROLES.map((r) => r.etiqueta).join(" / ")}) y Activo con Sí o No. Un usuario que no aparezca queda inactivo.`)],
         [txt("6. Los nombres no se pueden repetir dentro de una hoja. Para renombrar un área, agregue la nueva y marque la antigua con Vigente = No.")],
         [txt("7. En la app: Ajustes → Administrar catálogo → Cargar Excel → revisar la vista previa → Publicar catálogo. Los teléfonos verán «Hay un catálogo nuevo · Actualizar».")],
       ],
@@ -350,7 +351,7 @@ export interface ResumenCambios {
   contrato: string[]; // campos que cambian
   areas: { nuevas: string[]; dejanDeEstarVigentes: string[]; vuelvenAEstarVigentes: string[]; cambianOrden: string[]; total: number; vigentes: number };
   empresas: { nuevas: string[]; cambianTipo: string[]; seMantienen: string[]; total: number };
-  usuarios: { nuevos: string[]; desactivados: string[]; reactivados: string[]; cambianRol: string[]; cambianCorreo: string[]; total: number; activos: number };
+  usuarios: { nuevos: string[]; desactivados: string[]; reactivados: string[]; cambianRol: string[]; total: number; activos: number };
   hayCambios: boolean;
 }
 
@@ -477,7 +478,7 @@ interface Leido {
   contrato?: Omit<Contrato, "id">;
   areas: { n: number; nombre: string; orden: number; vigente: boolean }[];
   empresas: { n: number; nombre: string; tipo: TipoEmpresa }[];
-  usuarios: { n: number; nombre: string; correo: string; rol: RolApp; activo: boolean }[];
+  usuarios: { n: number; nombre: string; rol: RolApp; activo: boolean }[];
 }
 
 function leerContrato(h: HojaLeida | undefined, errores: Problema[], avisos: Problema[]): Leido["contrato"] {
@@ -573,19 +574,12 @@ function leerUsuarios(h: HojaLeida | undefined, errores: Problema[], avisos: Pro
   const filas = filasDeDatos(hoja, h.data, ENCABEZADOS.usuarios.length, avisos);
   if (!filas.length) errores.push({ hoja, fila: 2, mensaje: "La hoja no tiene usuarios." });
   const out: Leido["usuarios"] = [];
-  const correos = new Map<string, number>();
   for (const { n, celdas } of filas) {
     const nombre = textoCelda(celdas[0]);
-    const correo = textoCelda(celdas[1]).toLowerCase();
-    const rolTexto = textoCelda(celdas[2]);
+    const rolTexto = textoCelda(celdas[1]);
     const rol = ROLES.find((x) => claveNombre(x.etiqueta) === claveNombre(rolTexto) || x.valor === claveNombre(rolTexto))?.valor;
-    const activo = leerSiNo(celdas[3]);
+    const activo = leerSiNo(celdas[2]);
     if (!nombre) errores.push({ hoja, fila: n, mensaje: "Falta el nombre del usuario." });
-    // Semana 8 v2: el correo es opcional (el único correo que sale es el del jefe de turno al mandante).
-    if (!correo) { /* sin correo: válido */ }
-    else if (!CORREO.test(correo)) errores.push({ hoja, fila: n, mensaje: `El correo «${correo}» no es válido.` });
-    else if (correos.has(correo)) errores.push({ hoja, fila: n, mensaje: `El correo «${correo}» está repetido: ya aparece en la fila ${correos.get(correo)}.` });
-    else correos.set(correo, n);
     if (!rol) {
       errores.push({
         hoja, fila: n,
@@ -593,10 +587,10 @@ function leerUsuarios(h: HojaLeida | undefined, errores: Problema[], avisos: Pro
       });
     }
     if (activo === null) {
-      const v = textoCelda(celdas[3]);
+      const v = textoCelda(celdas[2]);
       errores.push({ hoja, fila: n, mensaje: v ? `«Activo» debe ser Sí o No, y dice «${v}».` : "Falta «Activo»: escriba Sí o No." });
     }
-    out.push({ n, nombre, correo, rol: rol ?? "inspector", activo: activo ?? true });
+    out.push({ n, nombre, rol: rol ?? "inspector", activo: activo ?? true });
   }
   revisarRepetidos(hoja, out, "El usuario", false, errores);
   if (out.length && !out.some((u) => u.activo && u.rol === "admin")) {
@@ -661,7 +655,7 @@ function armarCatalogo(leido: Required<Leido>, actual: CatalogoDatos): CatalogoP
     const previo = usuariosActuales.get(claveNombre(u.nombre));
     const id = previo?.id ?? idUsuario(cid, u.nombre);
     vistosU.add(id);
-    return { id, nombre: u.nombre, correo: u.correo, rol: u.rol, contratoId: cid, activo: u.activo };
+    return { id, nombre: u.nombre, rol: u.rol, contratoId: cid, activo: u.activo };
   });
   // Los usuarios que no vienen en el Excel quedan inactivos (firmaron reportes: no se borran).
   for (const u of actual.usuarios) if (!vistosU.has(u.id)) usuarios.push({ ...u, contratoId: cid, activo: false });
@@ -707,7 +701,7 @@ export function calcularCambios(actual: CatalogoDatos, nuevo: CatalogoPublicable
 
   const uPrev = new Map(actual.usuarios.map((u) => [u.id, u]));
   const usuarios: ResumenCambios["usuarios"] = {
-    nuevos: [], desactivados: [], reactivados: [], cambianRol: [], cambianCorreo: [],
+    nuevos: [], desactivados: [], reactivados: [], cambianRol: [],
     total: nuevo.usuarios.length, activos: nuevo.usuarios.filter((u) => u.activo !== false).length,
   };
   for (const u of nuevo.usuarios) {
@@ -717,13 +711,12 @@ export function calcularCambios(actual: CatalogoDatos, nuevo: CatalogoPublicable
     if (antes && !ahora) usuarios.desactivados.push(u.nombre);
     else if (!antes && ahora) usuarios.reactivados.push(u.nombre);
     if (p.rol !== u.rol) usuarios.cambianRol.push(`${u.nombre} (${etiquetaRol(p.rol)} → ${etiquetaRol(u.rol)})`);
-    if (p.correo.toLowerCase() !== u.correo.toLowerCase()) usuarios.cambianCorreo.push(u.nombre);
   }
 
   const hayCambios = contrato.length > 0
     || [areas.nuevas, areas.dejanDeEstarVigentes, areas.vuelvenAEstarVigentes, areas.cambianOrden].some((l) => l.length > 0)
     || [empresas.nuevas, empresas.cambianTipo, empresas.seMantienen].some((l) => l.length > 0)
-    || [usuarios.nuevos, usuarios.desactivados, usuarios.reactivados, usuarios.cambianRol, usuarios.cambianCorreo].some((l) => l.length > 0);
+    || [usuarios.nuevos, usuarios.desactivados, usuarios.reactivados, usuarios.cambianRol].some((l) => l.length > 0);
 
   return { contrato, areas, empresas, usuarios, hayCambios };
 }
@@ -744,6 +737,5 @@ export function frasesCambios(c: ResumenCambios): string[] {
   if (c.usuarios.desactivados.length) f.push(n(c.usuarios.desactivados.length, "usuario queda inactivo", "usuarios quedan inactivos"));
   if (c.usuarios.reactivados.length) f.push(n(c.usuarios.reactivados.length, "usuario vuelve a estar activo", "usuarios vuelven a estar activos"));
   if (c.usuarios.cambianRol.length) f.push(n(c.usuarios.cambianRol.length, "usuario cambia de rol", "usuarios cambian de rol"));
-  if (c.usuarios.cambianCorreo.length) f.push(n(c.usuarios.cambianCorreo.length, "usuario cambia de correo", "usuarios cambian de correo"));
   return f;
 }

@@ -7,7 +7,7 @@ export type ColumnaAlerta = "construccion" | "laboratorio" | "topografia" | "int
 export type Criticidad = "baja" | "media" | "alta";
 /** "entregado": el inspector dejó su parte disponible para el jefe de turno (semana 8). */
 export type EstadoReporte = "borrador" | "generado" | "aprobado" | "entregado" | "enviado";
-/** Rol con que se usa la app en este teléfono (la maqueta no tiene inicio de sesión). */
+/** Rol de la cuenta que inició sesión (sale de `usuario.rol` en Supabase). */
 export type RolApp = "inspector" | "jefatura" | "admin";
 export type EstadoEnvio = "en_cola" | "enviando" | "enviado" | "fallido";
 export type TipoEmpresa = "contratista" | "laboratorio" | "topografia" | "obras_civiles" | "otro";
@@ -15,7 +15,6 @@ export type TipoEmpresa = "contratista" | "laboratorio" | "topografia" | "obras_
 export interface Usuario {
   id: string;
   nombre: string; // "Jorge Orellana S."
-  correo: string;
   rol: RolApp; // "jefatura" = jefe de turno
   contratoId?: string;
   activo?: boolean;

@@ -13,6 +13,7 @@ import { hoyLocal } from "@/lib/db";
 import { fechaCorta, hora } from "@/lib/fechas";
 import { useConsulta } from "@/hooks/useConsulta";
 import { guardarArchivo, leerLibro, plantillaEnBlancoXlsx, plantillaXlsx } from "@/components/catalogo/excel";
+import Cuentas from "@/components/catalogo/Cuentas";
 import { mensaje, useApp } from "@/components/Proveedor";
 import { Aviso, Cargando, Chip, Encabezado, Etiqueta, Giro, Interruptor, MensajeError, Pantalla, estilos as s } from "@/components/ui";
 import { IcoAlerta, IcoCheck, IcoDocumento } from "@/components/iconos";
@@ -186,6 +187,8 @@ export default function Admin() {
       {ok && <Aviso tono="verde" icono={<IcoCheck />}>{ok}</Aviso>}
 
       {r && <VistaPrevia r={r} />}
+
+      <Cuentas conectado={conectado} />
     </Pantalla>
   );
 }
@@ -250,7 +253,7 @@ function ResumenDeCambios({ c }: { c: ResumenCambios }) {
   const areas = c.areas, emp = c.empresas, us = c.usuarios;
   const hayA = areas.nuevas.length + areas.dejanDeEstarVigentes.length + areas.vuelvenAEstarVigentes.length + areas.cambianOrden.length > 0;
   const hayE = emp.nuevas.length + emp.cambianTipo.length + emp.seMantienen.length > 0;
-  const hayU = us.nuevos.length + us.desactivados.length + us.reactivados.length + us.cambianRol.length + us.cambianCorreo.length > 0;
+  const hayU = us.nuevos.length + us.desactivados.length + us.reactivados.length + us.cambianRol.length > 0;
   return (
     <>
       {!c.hayCambios && <Aviso tono="gris" icono={<IcoCheck />}>El Excel no tiene errores y es igual al catálogo publicado.</Aviso>}
@@ -287,7 +290,6 @@ function ResumenDeCambios({ c }: { c: ResumenCambios }) {
             <Linea cifra={us.desactivados.length} texto={uno(us.desactivados.length, "queda inactivo", "quedan inactivos")} nombres={us.desactivados} />
             <Linea cifra={us.reactivados.length} texto={uno(us.reactivados.length, "vuelve a estar activo", "vuelven a estar activos")} nombres={us.reactivados} />
             <Linea cifra={us.cambianRol.length} texto={uno(us.cambianRol.length, "cambia de rol", "cambian de rol")} nombres={us.cambianRol} />
-            <Linea cifra={us.cambianCorreo.length} texto={uno(us.cambianCorreo.length, "cambia de correo", "cambian de correo")} nombres={us.cambianCorreo} />
           </ul>
         ) : sinCambios}
       </div>

@@ -8,11 +8,9 @@ build/
 dist/
 
 # Variables de entorno — NUNCA subir credenciales reales
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Variables con claves: cualquier .env* (semana 10). Solo la plantilla sin valores reales se sube.
+.env*
+!.env.example
 
 # Logs
 *.log

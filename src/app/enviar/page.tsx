@@ -65,7 +65,7 @@ export default function Enviar() {
   const receptor = jefes.length ? jefes.map((j) => nombreCorto(j.nombre)).join(" / ") : "Jefe de turno";
 
   async function firmarYEnviar() {
-    if (!firmaValida(clave)) { setErrorLocal("La clave no es correcta: tu parte no se firmó."); return; }
+    if (!(await firmaValida(clave))) { setErrorLocal("La clave no es correcta: tu parte no se firmó."); return; }
     await entregar();
   }
 
