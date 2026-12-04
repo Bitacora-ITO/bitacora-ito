@@ -15,7 +15,7 @@ import { Capacitor } from "@capacitor/core";
 import { ahoraISO, db, nuevoId } from "./db";
 import { blobABase64, hayRed } from "./nativo";
 import { pendientesDeReporte, sincronizar, subirPdf } from "./sync";
-import { supabaseConfigurado } from "./supabase";
+import { supabaseConfigurado, encabezadosApi } from "./supabase";
 import type { Envio, Reporte } from "./types";
 
 export type ResultadoEnvio =
@@ -165,7 +165,7 @@ async function intentar(base: Envio): Promise<ResultadoEnvio> {
     try {
       respuesta = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-bitacora-token": process.env.NEXT_PUBLIC_BITACORA_TOKEN ?? "" },
+        headers: await encabezadosApi(), // semana 10: el servidor revisa la sesión y el rol
         body: JSON.stringify(cuerpo),
         signal: AbortSignal.timeout ? AbortSignal.timeout(ESPERA_RESPUESTA_MS) : undefined,
       });
@@ -339,7 +339,7 @@ export async function enviarCuerpoAlMandante(cuerpo: CuerpoEnvio): Promise<Respu
   try {
     respuesta = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-bitacora-token": process.env.NEXT_PUBLIC_BITACORA_TOKEN ?? "" },
+      headers: await encabezadosApi(), // semana 10: el servidor revisa la sesión y el rol
       body: JSON.stringify(cuerpo),
       signal: AbortSignal.timeout ? AbortSignal.timeout(ESPERA_RESPUESTA_MS) : undefined,
     });

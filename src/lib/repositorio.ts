@@ -184,7 +184,7 @@ export async function areasSinResolver(reporteId: string): Promise<AreaDelTurno[
 // ───────────────────────── Edición del reporte ─────────────────────────
 
 export class ReporteNoEditable extends Error {
-  constructor(msg = "El reporte ya fue enviado y no se edita. Una corrección genera un envío nuevo.") {
+  constructor(msg = "Esta parte ya se firmó o se envió y no se edita.") {
     super(msg);
     this.name = "ReporteNoEditable";
   }
@@ -198,7 +198,8 @@ export async function ultimoEnvio(reporteId: string): Promise<Envio | undefined>
 }
 
 export async function esEditable(reporte: Reporte): Promise<boolean> {
-  if (reporte.estado === "enviado") return false;
+  // Semana 10 (docs/permisos.md): después de firmar no se edita, tampoco su autor. La base lo exige igual (RLS).
+  if (reporte.estado === "enviado" || reporte.estado === "entregado") return false;
   const envio = await ultimoEnvio(reporte.id);
   return !(envio && (envio.estado === "en_cola" || envio.estado === "enviando" || envio.estado === "enviado"));
 }

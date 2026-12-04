@@ -100,7 +100,7 @@ const deEmpresa = (r: FilaRemota): Empresa => ({
   id: String(r.id), contratoId: String(r.contrato_id), nombre: String(r.nombre), tipo: String(r.tipo) as TipoEmpresa,
 });
 const deUsuario = (r: FilaRemota): Usuario => ({
-  id: String(r.id), nombre: String(r.nombre), correo: String(r.correo ?? ""), rol: String(r.rol) as RolApp,
+  id: String(r.id), nombre: String(r.nombre), rol: String(r.rol) as RolApp,
   contratoId: r.contrato_id ? String(r.contrato_id) : undefined, activo: r.activo !== false,
 });
 
@@ -113,7 +113,7 @@ export const aFilaContrato = (c: Contrato) => ({
 export const aFilaFrente = (a: Area) => ({ id: a.id, contrato_id: a.contratoId, nombre: a.nombre, orden: a.orden, vigente: a.vigente });
 export const aFilaEmpresa = (e: Empresa) => ({ id: e.id, contrato_id: e.contratoId, nombre: e.nombre, tipo: e.tipo });
 export const aFilaUsuario = (u: Usuario, contratoId?: string) => ({
-  id: u.id, nombre: u.nombre, correo: u.correo, rol: u.rol, activo: u.activo !== false, contrato_id: u.contratoId ?? contratoId ?? null,
+  id: u.id, nombre: u.nombre, rol: u.rol, activo: u.activo !== false, contrato_id: u.contratoId ?? contratoId ?? null,
 });
 
 function errorRemoto(que: string, e: { message?: string } | null): Error {
@@ -139,7 +139,7 @@ export function fuenteSupabase(sb: SupabaseClient): FuenteCatalogo {
         sb.from("contrato").select("*").eq("id", contratoId).maybeSingle(),
         sb.from("frente").select("id, contrato_id, nombre, orden, vigente").eq("contrato_id", contratoId),
         sb.from("empresa").select("id, contrato_id, nombre, tipo").eq("contrato_id", contratoId),
-        sb.from("usuario").select("id, nombre, correo, rol, activo, contrato_id").eq("contrato_id", contratoId),
+        sb.from("usuario").select("id, nombre, rol, activo, contrato_id").eq("contrato_id", contratoId),
         leerVersion(contratoId),
       ]);
       for (const [que, r] of [["leer el contrato", c], ["leer las áreas", f], ["leer las empresas", e], ["leer los usuarios", u]] as const) {
