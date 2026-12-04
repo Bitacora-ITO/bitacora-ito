@@ -12,8 +12,6 @@ const VARIABLES = [
   "GMAIL_USER",
   "GMAIL_APP_PASSWORD",
   "MAIL_DESTINATARIOS_PERMITIDOS",
-  "BITACORA_TOKEN",
-  "NEXT_PUBLIC_BITACORA_TOKEN",
   "NEXT_PUBLIC_API_URL",
 ] as const;
 
@@ -23,8 +21,7 @@ export function OPTIONS(req: Request) {
 
 export function GET(req: Request) {
   const variables = Object.fromEntries(VARIABLES.map((v) => [v, Boolean(process.env[v]?.trim())]));
-  const correoListo = variables.GMAIL_USER && variables.GMAIL_APP_PASSWORD && variables.MAIL_DESTINATARIOS_PERMITIDOS && variables.BITACORA_TOKEN;
-  const tokenCoincide = Boolean(process.env.BITACORA_TOKEN) && process.env.BITACORA_TOKEN === process.env.NEXT_PUBLIC_BITACORA_TOKEN;
+  const correoListo = variables.GMAIL_USER && variables.GMAIL_APP_PASSWORD && variables.MAIL_DESTINATARIOS_PERMITIDOS && variables.SUPABASE_SERVICE_ROLE_KEY;
   return json(
     req,
     {
@@ -37,8 +34,8 @@ export function GET(req: Request) {
         supabase: variables.NEXT_PUBLIC_SUPABASE_URL && variables.NEXT_PUBLIC_SUPABASE_ANON_KEY,
         pdfDesdeSupabase: variables.NEXT_PUBLIC_SUPABASE_URL && variables.SUPABASE_SERVICE_ROLE_KEY,
         destinatariosPermitidos: listaPermitidos().length,
-        // Solo indica si los dos tokens son iguales; no muestra ninguno.
-        tokenWebCoincide: tokenCoincide,
+        // Semana 10: /api/enviar y /api/cuentas revisan la sesión con la clave secreta (ya no hay token fijo).
+        sesionesEnServidor: variables.NEXT_PUBLIC_SUPABASE_URL && variables.SUPABASE_SERVICE_ROLE_KEY,
       },
     },
     200,

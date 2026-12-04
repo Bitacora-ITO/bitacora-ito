@@ -1,0 +1,126 @@
+# Checklist de riesgos de seguridad
+
+**Proyecto:** Bitácora - ITO · **Fecha:** 2 de diciembre de 2026 · **Base:** Apunte 6.2
+**Especificación:** [permisos.md](permisos.md) · **Evidencia:** [carpeta seguridad](seguridad/)
+
+Cinco pruebas revisan si la [matriz de permisos](permisos.md) se cumple de verdad. Cada prueba se hace **dos veces**: antes de los ajustes (diagnóstico) y después (resultado final). Las pruebas se hacen en el entorno de pruebas, con usuarios de prueba, no con los datos de producción.
+
+**Cómo se llena:** «Diagnóstico» ya está hecho. Después de cada ajuste se completa «Resultado final» con lo que pasó de verdad (no con lo esperado), se guarda la captura en [seguridad/](seguridad/) y se anota la próxima acción.
+
+---
+
+## 1. Resumen
+
+| N.º | Prueba | Resultado esperado | Diagnóstico (02-12-2026) | Resultado final | Responsable | Próxima acción |
+|---|---|---|---|---|---|---|
+| 1 | Entrar sin sesión | No entra | ⚠️ A medias | Pendiente | Equipo | Supabase Auth con clave propia |
+| 2 | Cambiar lo ajeno | Ve lo del otro, pero no lo cambia | ❌ Falla en la base | Pendiente | Equipo | Migración 0004 (RLS) |
+| 3 | Sin botón | Bloqueado en la pantalla y en la base | ❌ Falla en la base y en el servidor | Pendiente | Equipo | Migración 0004, `/api/enviar` con sesión y botones según la matriz |
+| 4 | Claves en el código | No hay claves; la clave nueva funciona | ✅ Pasa (falta rotar) | Pendiente | Equipo | Rotar la clave secreta de Supabase |
+| 5 | Datos mínimos | Cada dato tiene uso y plazo | ⚠️ Sobra el correo | Pendiente | Equipo | Quitar `usuario.correo` |
+
+---
+
+## 2. Detalle de cada prueba
+
+### Prueba 1 · Entrar sin sesión
+
+| | |
+|---|---|
+| **Cómo se hace** | a) Abrir la app sin iniciar sesión y escribir a mano `/jefe`, `/admin` y `/registrar`. b) Intentar entrar con una clave equivocada. c) Cerrar sesión y volver atrás con el navegador. |
+| **Resultado esperado** | No entra en ningún caso. Con clave equivocada aparece «Usuario o clave incorrectos». |
+| **Diagnóstico** | ⚠️ **A medias.** Pide nombre y clave, pero la clave es `1234` para todos, está escrita en el código (`src/lib/sesion.ts`, `CLAVE_MAQUETA`), se revisa dentro del teléfono y la pantalla de ingreso la muestra. Cualquiera puede entrar como cualquier persona. |
+| **Resultado final** | Pendiente |
+| **Evidencia** | `01-ingreso.png`, `02-clave-incorrecta.png`, `03-usuarios-supabase.png` |
+| **Si falla** | Revisar el inicio de sesión con Supabase Auth y que la sesión se borre al cerrarla. |
+
+### Prueba 2 · Cambiar lo ajeno
+
+| | |
+|---|---|
+| **Cómo se hace** | Con dos inspectores de prueba (A y B): B registra un avance sin firmar. A entra, abre el registro de B e intenta editarlo, quitarlo y restaurarlo. Repetir desde fuera de la app (sección 3). |
+| **Resultado esperado** | A ve el registro de B, pero no puede editarlo, quitarlo ni firmarlo. La base responde «sin permiso» o no cambia ninguna fila. |
+| **Diagnóstico** | ❌ **Falla en la base.** Las reglas `maqueta_*` de las 13 tablas permiten a cualquiera con la clave pública leer, crear y modificar todo, y borrar áreas, registros, alertas y fotos (migraciones 0001 y 0002). |
+| **Resultado final** | Pendiente |
+| **Evidencia** | `04-reglas-rls.png`, `05-propios.png` |
+| **Si falla** | Corregir la regla RLS de la tabla que permitió el cambio. |
+
+### Prueba 3 · Sin botón
+
+| | |
+|---|---|
+| **Cómo se hace** | a) Entrar como inspector y escribir `/jefe` y `/admin` en la dirección. b) Pedir datos a Supabase sin pasar por la app, con solo la clave pública (sección 3). c) Llamar a `/api/enviar` como inspector. |
+| **Resultado esperado** | a) La pantalla rechaza la ruta. b) La base devuelve una lista vacía o un error de permiso. c) El servidor responde 401 o 403 y no envía correo. |
+| **Diagnóstico** | ❌ **Falla en la base y en el servidor.** a) La pantalla de `/admin` sí rechaza a otro rol. b) Con la clave pública, que va dentro de la app, se leen todas las tablas. c) `/api/enviar` solo revisa un código (`x-bitacora-token`) que también va dentro de la app, así que no sabe quién envía. |
+| **Resultado final** | Pendiente |
+| **Evidencia** | `06-sin-boton-pantalla.png`, `07-sin-boton-base.png` |
+| **Si falla** | Si la base responde con datos, revisar RLS. Si el servidor envía, revisar la verificación de sesión y rol en `/api/enviar`. |
+
+### Prueba 4 · Claves en el código
+
+| | |
+|---|---|
+| **Cómo se hace** | a) Buscar claves en todo el historial del repositorio (sección 3). b) Revisar que `.env` no esté en el repositorio y que `.env.example` solo tenga ejemplos. c) Después de rotar la clave secreta, abrir `/api/salud` y enviar un informe de prueba. |
+| **Resultado esperado** | No aparece ninguna clave real. La clave nueva funciona. |
+| **Diagnóstico** | ✅ **Pasa, falta rotar.** Revisión del 02-12-2026 sobre los 125 commits de todas las ramas: no aparece ninguna clave real de Supabase, Gmail ni del token. Solo están los valores de ejemplo de `.env.example`. Ningún archivo `.env` se subió nunca. Las claves viven en Vercel. Queda pendiente **rotar la clave secreta de Supabase**, marcada como urgente desde octubre. La clave pública (`NEXT_PUBLIC_SUPABASE_ANON_KEY`) va dentro de la app por diseño: no es una filtración, pero por eso RLS debe estar cerrado. |
+| **Resultado final** | Pendiente |
+| **Evidencia** | `08-clave-rotada.png`, `09-variables-vercel.png`, `10-salud.png`, enlace a `.env.example` |
+| **Si falla** | Si aparece una clave, rotarla de inmediato. Borrar el archivo no desactiva la clave. |
+
+### Prueba 5 · Datos mínimos
+
+| | |
+|---|---|
+| **Cómo se hace** | Revisar cada columna de las tablas y cada columna del Excel contra la tabla de datos mínimos de [permisos.md](permisos.md#4-datos-mínimos-ley-21719). |
+| **Resultado esperado** | Cada dato tiene un uso y un plazo. Lo que no tiene uso se quita. |
+| **Diagnóstico** | ⚠️ **Sobra un dato.** El correo del usuario (`usuario.correo`, hoja «Usuarios» del Excel) no tiene uso en la app. Además, la tabla lo exige (`not null`) aunque la app lo trata como opcional. |
+| **Resultado final** | Pendiente |
+| **Evidencia** | Enlace a la tabla de datos mínimos y a la migración que quita el correo |
+| **Si falla** | Quitar el campo que no tenga uso. |
+
+---
+
+## 3. Cómo hacer las pruebas fuera de la app
+
+Reemplazar `URL` y `CLAVE_PUBLICA` por los valores del **entorno de pruebas**. La clave pública es la que ya va dentro de la app. **Nunca usar ni pegar la clave secreta.**
+
+**Pedir datos sin sesión (prueba 3b).** Antes de los ajustes devuelve filas; después debe devolver `[]`:
+
+```bash
+curl "URL/rest/v1/registro?select=id,descripcion&limit=3" \
+  -H "apikey: CLAVE_PUBLICA"
+```
+
+**Intentar modificar sin sesión (pruebas 2 y 3b).** Después de los ajustes no debe cambiar ninguna fila. **Antes de los ajustes el cambio sí se guarda:** usar solo en el entorno de pruebas y sobre un registro creado para esta prueba, nunca sobre uno real.
+
+```bash
+curl -X PATCH "URL/rest/v1/registro?id=eq.ID_DE_UN_REGISTRO" \
+  -H "apikey: CLAVE_PUBLICA" -H "Content-Type: application/json" \
+  -H "Prefer: return=representation" \
+  -d '{"descripcion":"Prueba de seguridad: esto no debería guardarse"}'
+```
+
+**Buscar claves en el historial (prueba 4a).** Desde la carpeta del repositorio. No debe mostrar nada:
+
+```bash
+git log --all -p | grep -E "sb_secret_|sb_publishable_|eyJhbGciOi[A-Za-z0-9_-]{20,}"
+```
+
+---
+
+## 4. Riesgos abiertos
+
+Riesgos que quedan aunque las pruebas pasen. Cada uno tiene una salida: mitigar, aceptar con justificación o transferir.
+
+| Riesgo | Salida | Acción | Responsable | Revisión |
+|---|---|---|---|---|
+| Clave secreta de Supabase sin rotar desde octubre | Mitigar | Rotarla, cargar la nueva en Vercel y borrar la antigua | Equipo | **Inmediata** |
+| Las pruebas de seguridad se hacen sobre producción | Mitigar | Entorno de pruebas con su propia base (proyecto o branch de Supabase) conectado a la vista previa de `dev` | Equipo | Antes de la migración 0004 |
+| Las fotos tienen enlace público | Mitigar | Archivos `fotos` privados y enlaces firmados de corta duración | Equipo | Migración 0004 |
+| El teléfono sube el catálogo a la nube al sincronizar (`src/lib/sync.ts`) | Mitigar | Con RLS el inspector ya no puede escribir el catálogo: quitar esa subida, salvo su `rol_turno` | Equipo | Junto con la migración 0004 |
+| Un inspector ve los registros de sus compañeros | Aceptar | Decisión del equipo (ver [permisos.md](permisos.md#decisiones-del-equipo)): evita registros repetidos. Solo ve su contrato y no puede cambiar nada ajeno | Equipo | Semana 12 |
+| La app funciona sin señal: la sesión debe durar en el teléfono | Aceptar | La sesión se guarda en el teléfono y se renueva al volver la señal. Cerrar sesión la borra | Equipo | Semana 11 |
+| 2 avisos de Supabase en funciones de la migración 0003 (sin `search_path` fijo) | Mitigar | Fijar `search_path` en la migración 0004 | Equipo | Migración 0004 |
+| `.gitignore` no cubre todos los nombres posibles de `.env` | Mitigar | Agregar `.env*` y la excepción `!.env.example` | Equipo | Semana 10 |
+| La pantalla muestra botones que la base después rechaza | Mitigar | Ajustar botones y mensajes de cada rol a la matriz, después de la migración 0004 | Equipo | Semana 10 |
+| Los datos de prueba quedan después del curso | Mitigar | Borrar cuentas, tablas y archivos al cierre del curso y dejar constancia aquí | Equipo | Cierre del curso |

@@ -17,7 +17,7 @@ export interface FilaContrato {
   codigo_interno: string | null; revision_formato: string; fecha_formato: string | null;
   prefijo_correlativo: string; ultimo_correlativo: number; destinatarios: string[];
 }
-export interface FilaUsuario { id: string; nombre: string; correo: string; rol: string; activo?: boolean | null; contrato_id?: string | null }
+export interface FilaUsuario { id: string; nombre: string; rol: string; activo?: boolean | null; contrato_id?: string | null }
 export interface FilaRolTurno { usuario_id: string; contrato_id: string; dias_trabajo: number; dias_descanso: number; fecha_inicio: string }
 export interface FilaReporte {
   id: string; contrato_id: string; fecha: string; turno: Turno; correlativo: string; elaborado_por: string;
@@ -114,9 +114,17 @@ export function fuenteSupabase(sb: SupabaseClient): FuenteConsolidacion {
       for (const [q, nombre] of [[at, "las áreas del turno"], [rg, "los registros"], [al, "las alertas"], [fo, "las fotografías"]] as const) {
         if (q.error) throw falla(`leer ${nombre}`, q.error);
       }
-      const fotos = ((fo.data ?? []) as FilaFotografia[]).map((f) => ({
-        ...f, url: f.url || sb.storage.from(BUCKET_FOTOS).getPublicUrl(f.ruta).data.publicUrl,
-      }));
+      // Semana 10: el bucket de fotos es privado. Se piden enlaces firmados de 10 minutos (Storage revisa
+      // con RLS que el jefe pueda ver cada foto: solo las de partes firmadas de su contrato).
+      const filas = (fo.data ?? []) as FilaFotografia[];
+      const firmadas = new Map<string, string>();
+      for (let i = 0; i < filas.length; i += 100) {
+        const rutas = filas.slice(i, i + 100).map((f) => f.ruta);
+        const { data, error } = await sb.storage.from(BUCKET_FOTOS).createSignedUrls(rutas, 600);
+        if (error) throw falla("preparar las fotografías", error);
+        for (const d of data ?? []) if (d.path && d.signedUrl) firmadas.set(d.path, d.signedUrl);
+      }
+      const fotos = filas.map((f) => ({ ...f, url: firmadas.get(f.ruta) ?? "" }));
       return {
         areasTurno: (at.data ?? []) as FilaAreaTurno[],
         registros: (rg.data ?? []) as FilaRegistro[],
@@ -147,8 +155,10 @@ export function fuenteSupabase(sb: SupabaseClient): FuenteConsolidacion {
       if (error) throw falla("guardar el consolidado", error);
     },
     async actualizarUltimoCorrelativo(contratoId, n) {
-      // Solo sube: si otro teléfono ya avanzó la serie, no se retrocede.
-      const { error } = await sb.from("contrato").update({ ultimo_correlativo: n }).eq("id", contratoId).lt("ultimo_correlativo", n);
+      // Solo sube: si otro teléfono ya avanzó la serie, no se retrocede. Semana 10: el jefe no modifica
+      // `contrato` directamente; la función de la base solo deja avanzar el correlativo de su contrato.
+      void contratoId;
+      const { error } = await sb.rpc("avanzar_correlativo", { n });
       if (error) throw falla("actualizar el correlativo del contrato", error);
     },
   };

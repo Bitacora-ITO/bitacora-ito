@@ -1,14 +1,13 @@
 // POST /api/enviar: envía el reporte diario por correo (Gmail SMTP) con el PDF adjunto.
 // Solo existe en la compilación web (Vercel). El APK la llama por NEXT_PUBLIC_API_URL.
 //
-// Protecciones contra el uso como relé de spam:
-//  - encabezado x-bitacora-token igual a BITACORA_TOKEN;
+// Protecciones:
+//  - semana 10: sesión de Supabase Auth (encabezado Authorization) de un jefe de turno activo (si no, 401 o 403);
 //  - cada destinatario debe estar en MAIL_DESTINATARIOS_PERMITIDOS (correos o dominios);
 //  - máximo de destinatarios, tamaño del PDF y solicitudes por IP.
-import { createClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import type { CuerpoEnvio } from "@/lib/envio";
-import { dentroDelLimite, destinatarioPermitido, esCorreo, json, listaPermitidos, opciones, tokenValido } from "../_servidor/comun";
+import { clienteServicio, dentroDelLimite, destinatarioPermitido, esCorreo, json, listaPermitidos, opciones, usuarioDeSolicitud } from "../_servidor/comun";
 import { asunto, html, textoPlano } from "../_servidor/correo";
 
 export const runtime = "nodejs";
@@ -31,13 +30,13 @@ export async function POST(req: Request) {
   // 1. Configuración del servidor.
   const usuarioGmail = process.env.GMAIL_USER?.trim();
   const claveGmail = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "");
-  if (!process.env.BITACORA_TOKEN) return error(500, "El servidor no tiene configurado BITACORA_TOKEN.");
   if (!usuarioGmail || !claveGmail) return error(500, "El servidor no tiene configurado GMAIL_USER o GMAIL_APP_PASSWORD.");
   const permitidos = listaPermitidos();
   if (!permitidos.length) return error(500, "El servidor no tiene configurado MAIL_DESTINATARIOS_PERMITIDOS.");
 
-  // 2. Autorización.
-  if (!tokenValido(req.headers.get("x-bitacora-token"))) return error(401, "Token de la aplicación inválido o ausente.");
+  // 2. Autorización: solo un jefe de turno con sesión (docs/permisos.md, «Enviar al mandante»).
+  const quien = await usuarioDeSolicitud(req, ["jefatura"]);
+  if (!quien.ok) return error(quien.status, quien.error);
 
   // 3. Validación del cuerpo.
   let cuerpo: CuerpoEnvio;
@@ -103,12 +102,8 @@ async function obtenerPdf(p: CuerpoEnvio["pdf"] | undefined): Promise<Buffer> {
   if (p?.ruta) {
     const ruta = p.ruta.replace(/^reportes\//, "");
     if (!RUTA_VALIDA.test(ruta) || ruta.includes("..")) throw new Error("Ruta del PDF no válida.");
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!url || !clave) {
-      throw new Error("El PDF está en Supabase, pero el servidor no tiene NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.");
-    }
-    const sb = createClient(url, clave, { auth: { persistSession: false, autoRefreshToken: false } });
+    const sb = clienteServicio();
+    if (!sb) throw new Error("El PDF está en Supabase, pero el servidor no tiene NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY.");
     const { data, error } = await sb.storage.from("reportes").download(ruta);
     if (error || !data) throw new Error(`No se pudo descargar el PDF de Supabase: ${error?.message ?? "sin datos"}.`);
     return Buffer.from(await data.arrayBuffer());

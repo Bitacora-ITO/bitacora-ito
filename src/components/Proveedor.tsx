@@ -4,6 +4,7 @@
 // También revisa si hay un catálogo nuevo (al abrir y al volver la red) y pide iniciar sesión.
 // Semana 8 v2: con señal sube lo registrado cada 20 s (el jefe ve lo de cada inspector sin esperar la entrega)
 // y cada rol queda limitado a sus pantallas (lib/sesion.ts → rutaPermitida).
+// Semana 10: sin una sesión de Supabase Auth guardada en el teléfono se pide usuario y clave (denegar por defecto).
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { sembrarSiFalta } from "@/lib/seed";
@@ -11,8 +12,8 @@ import { asegurarReporteHoy, obtenerContexto, type Contexto } from "@/lib/reposi
 import { alCambiarRed, hayRed } from "@/lib/nativo";
 import { procesarCola } from "@/lib/envio";
 import { contarPendientes, sincronizar } from "@/lib/sync";
-import { sesionElegida, verificarCatalogo } from "@/lib/catalogo";
-import { cerrarSesion, inicioDeRol, rutaPermitida, useSesion } from "@/lib/sesion";
+import { verificarCatalogo } from "@/lib/catalogo";
+import { cerrarSesion, haySesionValida, inicioDeRol, rutaPermitida, useSesion } from "@/lib/sesion";
 import ElegirIdentidad from "./catalogo/ElegirIdentidad";
 import { Cargando } from "./ui";
 import s from "./ui.module.css";
@@ -66,7 +67,7 @@ export default function Proveedor({ children }: { children: React.ReactNode }) {
     const reporte = await asegurarReporteHoy();
     const contexto = await obtenerContexto();
     setBase({ contexto, reporteHoyId: reporte.id });
-    setPedirIdentidad(!(await sesionElegida()));
+    setPedirIdentidad(!(await haySesionValida()));
   }, []);
 
   const refrescar = useCallback(() => {

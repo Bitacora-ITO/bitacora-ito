@@ -2,23 +2,27 @@
 // CONTRATO: nunca bloquea la app ni lanza errores hacia la interfaz; si algo falla, se reintenta después.
 //
 // Orden (por las llaves foráneas de la base remota):
-//   1. catálogos del contrato (usuario, contrato, empresa, frente, rol_turno), solo si cambiaron;
-//   2. reportes pendientes;
+//   1. rol de turno propio, solo si cambió;
+//   2. reportes propios pendientes, abiertos;
 //   3. áreas del turno de los reportes que cambiaron;
 //   4. registros, alertas y fotografías pendientes (las imágenes van al bucket `fotos`);
 //   5. limpieza remota de lo que se borró en el teléfono (áreas, registros, alertas y fotos quitadas);
-//   6. PDF de los reportes (bucket `reportes`) y envíos.
+//   6. firma de las partes entregadas (`entregado_en`).
 //
 // `AreaTurno` no tiene `sincronizadoEn` y los cambios de un borrador no siempre marcan el reporte;
 // por eso se guarda en `ajustes` una «huella» de cada reporte (sus hijos) y se compara en cada pasada.
+//
+// Semana 10 (docs/permisos.md, migración 0004): la base solo acepta lo que el rol de la sesión puede hacer.
+//   · Solo sube el inspector, y solo sus partes. El catálogo lo publica el administrador (lib/catalogo.ts);
+//     el teléfono ya no lo sube, salvo el rol de turno propio. El jefe trabaja con lib/consolidacion-remota.ts.
+//   · La firma va al final: el reporte sube primero abierto (sin `entregado_en`), después sus hijos, y recién
+//     entonces se marca firmado. Así la base puede exigir que los hijos se escriban solo en partes abiertas.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { db } from "./db";
 import { hayRed } from "./nativo";
 import { BUCKET_FOTOS, BUCKET_REPORTES, obtenerSupabase, rutaFoto, rutaPdfReporte } from "./supabase";
-import { aFilaContrato, aFilaEmpresa, aFilaFrente, aFilaUsuario } from "./catalogo";
-import type {
-  Alerta, Area, AreaTurno, Contrato, Empresa, Envio, Fotografia, Registro, Reporte, RolTurno, Usuario,
-} from "./types";
+import { obtenerSesion } from "./sesion";
+import type { Alerta, AreaTurno, Fotografia, Registro, Reporte, RolTurno } from "./types";
 
 export interface EstadoSync {
   pendientes: number;
@@ -29,10 +33,11 @@ export interface EstadoSync {
 const CLAVE_ULTIMA = "sync.ultimaSync";
 const CLAVE_CATALOGOS = "sync.huellaCatalogos";
 const CLAVE_HUELLAS = "sync.huellasReportes";
+const CLAVE_FIRMAS = "sync.firmasSubidas";
 
 let enCurso: Promise<EstadoSync> | null = null;
 
-/** Sube a Supabase los reportes, áreas del turno, registros, alertas, fotos, PDF y envíos pendientes. */
+/** Sube a Supabase las partes propias del inspector (reporte, áreas del turno, registros, alertas y fotos). */
 export function sincronizar(): Promise<EstadoSync> {
   if (typeof window === "undefined") return Promise.resolve({ pendientes: 0 });
   // Si ya hay una pasada en curso (p. ej. al volver la red y al abrir la app a la vez), se reutiliza.
@@ -48,16 +53,17 @@ export function sincronizar(): Promise<EstadoSync> {
 export async function contarPendientes(): Promise<number> {
   if (typeof window === "undefined" || !db) return 0;
   try {
+    const yo = await inspectorActual();
+    if (!yo) return 0; // jefe y administrador no suben partes desde el teléfono
+    const propios = await idsPropios(yo);
     const sin = <T extends { sincronizadoEn?: string }>(x: T) => !x.sincronizadoEn;
-    const [r, g, a, f, e, p] = await Promise.all([
-      db.reportes.filter(sin).count(),
-      db.registros.filter(sin).count(),
-      db.alertas.filter(sin).count(),
+    const [r, g, a, f] = await Promise.all([
+      db.reportes.filter((x) => sin(x) && propios.has(x.id)).count(),
+      db.registros.filter((x) => sin(x) && propios.has(x.reporteId)).count(),
+      db.alertas.filter((x) => sin(x) && propios.has(x.reporteId)).count(),
       db.fotografias.filter(sin).count(),
-      db.envios.filter(sin).count(),
-      db.pdfs.filter((x) => !x.urlRemota).count(),
     ]);
-    return r + g + a + f + e + p;
+    return r + g + a + f;
   } catch {
     return 0;
   }
@@ -97,6 +103,16 @@ async function ejecutar(): Promise<EstadoSync> {
   if (!sb) return { pendientes: await contarPendientes() }; // sin Supabase configurado: la app sigue local
   const ultimaPrevia = (await db.ajustes.get(CLAVE_ULTIMA))?.valor;
   if (!(await hayRed())) return { pendientes: await contarPendientes(), ultimaSync: ultimaPrevia, error: "Sin conexión" };
+  const { data: sesion } = await sb.auth.getSession();
+  if (!sesion.session) return { pendientes: await contarPendientes(), ultimaSync: ultimaPrevia, error: "Sin sesión: vuelve a entrar con tu usuario y clave" };
+
+  const yo = await inspectorActual();
+  if (!yo) {
+    // Jefe de turno y administrador: no tienen partes que subir (docs/permisos.md §2).
+    const ahora = new Date().toISOString();
+    await db.ajustes.put({ clave: CLAVE_ULTIMA, valor: ahora });
+    return { pendientes: 0, ultimaSync: ahora };
+  }
 
   const errores: string[] = [];
   const paso = async (nombre: string, f: () => Promise<void>) => {
@@ -107,30 +123,25 @@ async function ejecutar(): Promise<EstadoSync> {
     }
   };
 
-  await paso("catálogos", () => subirCatalogos(sb));
-  // Sin catálogos no se puede subir nada que dependa de ellos (llaves foráneas).
-  if (errores.length === 0) {
-    const huellasPrevias = leerJson<Record<string, string>>((await db.ajustes.get(CLAVE_HUELLAS))?.valor) ?? {};
-    const huellas = await calcularHuellas();
-    const cambiados = Object.keys(huellas).filter((id) => huellas[id] !== huellasPrevias[id]);
+  const propios = await idsPropios(yo);
+  await paso("rol de turno", () => subirRolTurno(sb, yo));
+  const huellasPrevias = leerJson<Record<string, string>>((await db.ajustes.get(CLAVE_HUELLAS))?.valor) ?? {};
+  const huellas = await calcularHuellas(propios);
+  const cambiados = Object.keys(huellas).filter((id) => huellas[id] !== huellasPrevias[id]);
 
-    await paso("reportes", async () => {
-      // La ruta del PDF va con el reporte (si el PDF subió antes que el reporte, aquí queda anotada).
-      const rutas = new Map((await db.pdfs.toArray()).filter((p) => p.urlRemota).map((p) => [p.reporteId, p.urlRemota!]));
-      await subirPendientes(sb, "reporte", db.reportes, (r) => ({ ...aReporte(r), url_pdf: rutas.get(r.id) ?? null }));
-    });
-    await paso("áreas del turno", () => subirAreasTurno(sb, cambiados));
-    await paso("registros", () => subirPendientes(sb, "registro", db.registros, aRegistro));
-    await paso("alertas", () => subirPendientes(sb, "alerta", db.alertas, aAlerta));
-    await paso("fotografías", () => subirFotos(sb));
-    const sinErrorEnHijos = errores.length === 0;
-    if (sinErrorEnHijos) await paso("limpieza", () => limpiarBorrados(sb, cambiados));
-    await paso("PDF", () => subirPdfs());
-    await paso("envíos", () => subirPendientes(sb, "envio", db.envios, aEnvio));
+  // 1. Reportes propios, todavía abiertos (la firma va al final, paso 5).
+  await paso("reportes", () => subirReportesAbiertos(sb, propios));
+  // 2–4. Lo que cuelga de cada reporte.
+  await paso("áreas del turno", () => subirAreasTurno(sb, cambiados));
+  await paso("registros", () => subirPendientes(sb, "registro", db.registros, aRegistro, (x) => propios.has(x.reporteId)));
+  await paso("alertas", () => subirPendientes(sb, "alerta", db.alertas, aAlerta, (x) => propios.has(x.reporteId)));
+  await paso("fotografías", () => subirFotos(sb, propios));
+  if (errores.length === 0) await paso("limpieza", () => limpiarBorrados(sb, cambiados));
+  // 5. Firma: solo si todo lo de la parte quedó arriba.
+  if (errores.length === 0) await paso("firma", () => subirFirmas(sb, yo));
 
-    // Las huellas se guardan solo si todo lo del reporte quedó arriba; si no, se repite la próxima vez.
-    if (errores.length === 0) await db.ajustes.put({ clave: CLAVE_HUELLAS, valor: JSON.stringify(huellas) });
-  }
+  // Las huellas se guardan solo si todo lo del reporte quedó arriba; si no, se repite la próxima vez.
+  if (errores.length === 0) await db.ajustes.put({ clave: CLAVE_HUELLAS, valor: JSON.stringify(huellas) });
 
   const pendientes = await contarPendientes();
   if (errores.length) return { pendientes, ultimaSync: ultimaPrevia, error: errores.join(" · ") };
@@ -139,43 +150,61 @@ async function ejecutar(): Promise<EstadoSync> {
   return { pendientes, ultimaSync: ahora };
 }
 
+/** Id del usuario de la sesión si es inspector; null para jefe, administrador o sin sesión. */
+async function inspectorActual(): Promise<string | null> {
+  const s = await obtenerSesion();
+  return s.rol === "inspector" && s.usuario ? s.usuario.id : null;
+}
+
+/** Ids de los reportes que elaboró la persona (lo de otros usuarios del mismo teléfono no se toca). */
+async function idsPropios(usuarioId: string): Promise<Set<string>> {
+  return new Set((await db.reportes.filter((r) => r.elaboradoPor === usuarioId).toArray()).map((r) => r.id));
+}
+
 // ───────────────────────── Catálogos ─────────────────────────
 
-async function subirCatalogos(sb: SupabaseClient): Promise<void> {
-  const [usuarios, contratos, empresas, areas, roles] = await Promise.all([
-    db.usuarios.toArray(), db.contratos.toArray(), db.empresas.toArray(), db.areas.toArray(), db.rolesTurno.toArray(),
-  ]);
-  const huella = huellaDe([usuarios, contratos, empresas, areas, roles]);
+/** Rol de turno 7x7 propio (lo único del catálogo que el inspector puede escribir). */
+async function subirRolTurno(sb: SupabaseClient, usuarioId: string): Promise<void> {
+  const roles = (await db.rolesTurno.toArray()).filter((r) => r.usuarioId === usuarioId);
+  const huella = huellaDe(roles);
   if ((await db.ajustes.get(CLAVE_CATALOGOS))?.valor === huella) return;
-  await asegurarCatalogoRemoto(sb, { usuarios, contratos, empresas, areas });
-  await upsert(sb, "rol_turno", roles.map(aRolTurno));
+  if (roles.length) await upsert(sb, "rol_turno", roles.map(aRolTurno));
   await db.ajustes.put({ clave: CLAVE_CATALOGOS, valor: huella });
 }
 
 /**
- * Catálogo remoto (semana 8): antes de subir reportes, crea en Supabase el contrato, los usuarios,
- * las empresas y las áreas que aún no existan (las llaves foráneas lo exigen). Solo inserta lo que
- * falta (`on conflict do nothing`): lo que ya está arriba lo maneja el administrador al publicar el
- * catálogo (lib/catalogo.ts), y un teléfono con el catálogo desactualizado no debe pisarlo
- * (por ejemplo, volver a dejar vigente un área dada de baja).
+ * Sube los reportes propios pendientes como abiertos (`entregado_en` vacío). Los que en la nube ya están
+ * firmados no se tocan (la base no deja cambiarlos): se marcan como subidos.
  */
-async function asegurarCatalogoRemoto(
-  sb: SupabaseClient,
-  local: { usuarios: Usuario[]; contratos: Contrato[]; empresas: Empresa[]; areas: Area[] },
-): Promise<void> {
-  const contratoDe = (contratoId?: string) => contratoId ?? (local.contratos.length === 1 ? local.contratos[0].id : undefined);
-  const pasos: [string, Fila[]][] = [
-    ["contrato", local.contratos.map(aFilaContrato)],
-    ["usuario", local.usuarios.map((u) => aFilaUsuario(u, contratoDe(u.contratoId)))],
-    ["empresa", local.empresas.map(aFilaEmpresa)],
-    ["frente", local.areas.map(aFilaFrente)],
-  ];
-  for (const [tabla, filas] of pasos) {
-    for (let i = 0; i < filas.length; i += 200) {
-      const { error } = await sb.from(tabla).upsert(filas.slice(i, i + 200), { onConflict: "id", ignoreDuplicates: true });
-      if (error) throw error;
-    }
+async function subirReportesAbiertos(sb: SupabaseClient, propios: Set<string>): Promise<void> {
+  const pendientes = await db.reportes.filter((r) => !r.sincronizadoEn && propios.has(r.id)).toArray();
+  if (!pendientes.length) return;
+  const firmados = new Set<string>();
+  for (let i = 0; i < pendientes.length; i += 100) {
+    const { data, error } = await sb.from("reporte").select("id").in("id", pendientes.slice(i, i + 100).map((r) => r.id)).not("entregado_en", "is", null);
+    if (error) throw error;
+    for (const r of data ?? []) firmados.add(r.id as string);
   }
+  await marcar(db.reportes, pendientes.filter((r) => firmados.has(r.id)));
+  const abiertos = pendientes.filter((r) => !firmados.has(r.id));
+  const subidos = await upsert(sb, "reporte", abiertos.map((r) => ({ ...aReporte(r), entregado_en: null })));
+  await marcar(db.reportes, abiertos.filter((r) => subidos.has(r.id)));
+  if (subidos.size < abiertos.length) throw new Error(`${abiertos.length - subidos.size} reportes no se pudieron subir`);
+}
+
+/** Último paso: marca firmadas en la nube las partes que el inspector firmó en el teléfono. */
+async function subirFirmas(sb: SupabaseClient, usuarioId: string): Promise<void> {
+  const listas = new Set(leerJson<string[]>((await db.ajustes.get(CLAVE_FIRMAS))?.valor) ?? []);
+  const firmadas = await db.reportes.filter((r) => r.elaboradoPor === usuarioId && r.estado === "entregado" && !listas.has(r.id)).toArray();
+  for (const r of firmadas) {
+    const entregadoEn = r.entregadoEn ?? new Date().toISOString();
+    const { error } = await sb.from("reporte")
+      .update({ estado: "aprobado", entregado_en: entregadoEn, aprobado_por: r.aprobadoPor ?? usuarioId, hora_aprobacion: r.horaAprobacion ?? entregadoEn })
+      .eq("id", r.id).is("entregado_en", null);
+    if (error) throw error;
+    listas.add(r.id);
+  }
+  if (firmadas.length) await db.ajustes.put({ clave: CLAVE_FIRMAS, valor: JSON.stringify([...listas]) });
 }
 
 // ───────────────────────── Tablas con `sincronizadoEn` ─────────────────────────
@@ -187,8 +216,9 @@ async function subirPendientes<T extends ConSync>(
   tabla: string,
   local: import("dexie").Table<T, string>,
   mapear: (x: T) => Fila,
+  incluir: (x: T) => boolean = () => true,
 ): Promise<void> {
-  const pendientes = await local.filter((x) => !x.sincronizadoEn).toArray();
+  const pendientes = await local.filter((x) => !x.sincronizadoEn && incluir(x)).toArray();
   if (!pendientes.length) return;
   const subidos = await upsert(sb, tabla, pendientes.map(mapear));
   await marcar(local, pendientes.filter((p) => subidos.has(p.id)));
@@ -225,17 +255,19 @@ async function subirAreasTurno(sb: SupabaseClient, reportesCambiados: string[]):
   if (subidos.size < ats.length) throw new Error(`${ats.length - subidos.size} áreas del turno no se pudieron subir`);
 }
 
-async function subirFotos(sb: SupabaseClient): Promise<void> {
+async function subirFotos(sb: SupabaseClient, propios: Set<string>): Promise<void> {
   const pendientes = await db.fotografias.filter((f) => !f.sincronizadoEn).toArray();
   let fallidas = 0;
   for (const f of pendientes) {
     try {
       const reporteId = await reporteDeFoto(f);
+      if (!reporteId || !propios.has(reporteId)) continue; // fotos de otra persona del teléfono: no se suben
       const ruta = rutaFoto(f.id, reporteId);
       const subida = await sb.storage.from(BUCKET_FOTOS).upload(ruta, f.imagen, { contentType: f.imagen.type || "image/jpeg", upsert: true });
       if (subida.error) throw subida.error;
-      const url = sb.storage.from(BUCKET_FOTOS).getPublicUrl(ruta).data.publicUrl;
-      const { error } = await sb.from("fotografia").upsert(aFotografia(f, ruta, url, reporteId), { onConflict: "id" });
+      // Semana 10: el bucket es privado; la foto se ve con enlaces firmados (no se guarda un enlace público).
+      const url = ruta;
+      const { error } = await sb.from("fotografia").upsert(aFotografia(f, ruta, null, reporteId), { onConflict: "id" });
       if (error) throw error;
       await db.transaction("rw", db.fotografias, async () => {
         const actual = await db.fotografias.get(f.id);
@@ -254,13 +286,6 @@ async function reporteDeFoto(f: Fotografia): Promise<string | undefined> {
   if (f.registroId) return (await db.registros.get(f.registroId))?.reporteId;
   if (f.alertaId) return (await db.alertas.get(f.alertaId))?.reporteId;
   return undefined;
-}
-
-async function subirPdfs(): Promise<void> {
-  const pendientes = await db.pdfs.filter((p) => !p.urlRemota).toArray();
-  let fallidos = 0;
-  for (const p of pendientes) if (!(await subirPdf(p.reporteId))) fallidos++;
-  if (fallidos) throw new Error(`${fallidos} PDF no se pudieron subir`);
 }
 
 /** Borra en la nube las áreas, registros, alertas y fotos que ya no existen en el teléfono. */
@@ -291,7 +316,7 @@ async function borrarFaltantes(sb: SupabaseClient, tabla: string, reporteId: str
 }
 
 /** Huella de cada reporte: sus áreas del turno (con empresa y orden) y los ids de registros, alertas y fotos. */
-async function calcularHuellas(): Promise<Record<string, string>> {
+async function calcularHuellas(propios: Set<string>): Promise<Record<string, string>> {
   const [ats, regs, als, fotos] = await Promise.all([
     db.areasTurno.toArray(), db.registros.toArray(), db.alertas.toArray(), db.fotografias.toArray(),
   ]);
@@ -308,9 +333,9 @@ async function calcularHuellas(): Promise<Record<string, string>> {
   for (const r of regs) agregar(r.reporteId, `r:${r.id}`);
   for (const a of als) agregar(a.reporteId, `a:${a.id}`);
   for (const f of fotos) agregar(f.registroId ? regAReporte.get(f.registroId) : f.alertaId ? alAReporte.get(f.alertaId) : undefined, `f:${f.id}`);
-  for (const r of await db.reportes.toCollection().primaryKeys()) if (!partes.has(r)) partes.set(r, []);
+  for (const r of propios) if (!partes.has(r)) partes.set(r, []);
   const out: Record<string, string> = {};
-  for (const [rep, l] of partes) out[rep] = l.sort().join("|");
+  for (const [rep, l] of partes) if (propios.has(rep)) out[rep] = l.sort().join("|");
   return out;
 }
 
@@ -342,19 +367,6 @@ async function upsert(sb: SupabaseClient, tabla: string, filas: Fila[]): Promise
 // ───────────────────────── Conversión a la base remota (snake_case) ─────────────────────────
 
 const nulo = <T>(v: T | undefined) => (v === undefined ? null : v);
-
-const aUsuario = (u: Usuario): Fila => ({ id: u.id, nombre: u.nombre, correo: u.correo, rol: u.rol });
-
-const aContrato = (c: Contrato): Fila => ({
-  id: c.id, nombre: c.nombre, numero: c.numero, mandante: c.mandante, codigo_proyecto: c.codigoProyecto,
-  codigo_interno: c.codigoInterno, revision_formato: c.revisionFormato, fecha_formato: c.fechaFormato,
-  prefijo_correlativo: c.prefijoCorrelativo, ultimo_correlativo: c.ultimoCorrelativo,
-  destinatarios: c.destinatarios, hora_cierre_turno_dia: c.horaCierreTurnoDia,
-});
-
-const aEmpresa = (e: Empresa): Fila => ({ id: e.id, contrato_id: e.contratoId, nombre: e.nombre, tipo: e.tipo });
-
-const aFrente = (a: Area): Fila => ({ id: a.id, contrato_id: a.contratoId, nombre: a.nombre, orden: a.orden, vigente: a.vigente });
 
 const aRolTurno = (r: RolTurno): Fila => ({
   id: r.id, usuario_id: r.usuarioId, contrato_id: r.contratoId, dias_trabajo: r.diasTrabajo,
@@ -417,16 +429,10 @@ const aAlerta = (a: Alerta): Fila => ({
   descripcion: a.descripcion, criticidad: a.criticidad, registrado_en: a.registradoEn, sincronizado_en: new Date().toISOString(),
 });
 
-const aFotografia = (f: Fotografia, ruta: string, url: string, reporteId?: string): Fila => ({
+const aFotografia = (f: Fotografia, ruta: string, url: string | null, reporteId?: string): Fila => ({
   id: f.id, reporte_id: nulo(reporteId), registro_id: nulo(f.registroId), alerta_id: nulo(f.alertaId),
   ruta, url, orden: f.orden, pie_foto: nulo(f.pieFoto), capturada_en: f.capturadaEn,
   latitud: nulo(f.latitud), longitud: nulo(f.longitud), sincronizado_en: new Date().toISOString(),
-});
-
-const aEnvio = (e: Envio): Fila => ({
-  id: e.id, reporte_id: e.reporteId, enviado_por: e.enviadoPor, destinatarios: e.destinatarios, estado: e.estado,
-  creado_en: e.creadoEn, enviado_en: nulo(e.enviadoEn), intentos: e.intentos, error: nulo(e.error),
-  sincronizado_en: new Date().toISOString(),
 });
 
 // ───────────────────────── Utilidades ─────────────────────────
