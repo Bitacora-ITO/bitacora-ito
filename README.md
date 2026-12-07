@@ -79,7 +79,34 @@ La aplicación está publicada en Vercel y se genera también como APK para Andr
 | Prueba de usuarios: sesión 2 y cierre con resultados | 10 | Entregado |
 | Mejoras de la prueba de usuarios aplicadas en la app (versión 3) | 11 | Entregado |
 | Avance funcional robustecido: reglas, mensajes, borrado lógico y pruebas de rotura (versión 4) | 12 | Entregado |
+| Pruebas y calidad del MVP: plan de pruebas, registro de bugs, prueba entre pares y backlog | 11 | En curso |
 | MVP validado con inspectores | 12 | Pendiente |
+
+## Pruebas y calidad del MVP (semana 11)
+
+**Corrida 1 (07-12-2026):** de 22 pruebas, **18 pasan y 4 fallan**. Ninguna falla bloquea el flujo principal: el recorrido completo (el inspector registra y firma, el jefe de turno consolida y envía, y el correo llega con el PDF) funcionó en un teléfono.
+
+| Qué | Dónde |
+|---|---|
+| Plan de pruebas (qué se prueba, situación y acción, resultado esperado y estado; fila 1 = flujo completo de punta a punta) | [docs/pruebas/plan-de-pruebas.xlsx](docs/pruebas/plan-de-pruebas.xlsx) |
+| Registro de bugs (una ficha por hallazgo) | [Issues del repositorio](https://github.com/Bitacora-ITO/bitacora-ito/issues) · capturas en [docs/pruebas/evidencias](docs/pruebas/evidencias/) |
+| Prueba entre pares (sábado 12-12, con otro grupo) | [docs/pruebas/prueba-entre-pares.md](docs/pruebas/prueba-entre-pares.md) |
+| Backlog de correcciones en tres montones | [docs/pruebas/backlog.md](docs/pruebas/backlog.md) |
+
+**Backlog (resumen).** Se corrige ahora: H2 (se pierde lo escrito al salir sin guardar), H1 (aviso «pendiente de envío» después de firmar) y H5 (falta el aviso «Este reporte lo armó la app» al jefe). Queda pendiente: H4 (mensaje con el micrófono bloqueado) y H3 (calendario solo por color). Limitaciones conocidas: claves antiguas de Supabase activas por el APK, borrado lógico solo en el teléfono y registros de prueba antiguos.
+
+### Definición de terminado
+
+Acordada por el equipo para todo el proyecto. Una funcionalidad está terminada cuando:
+
+1. Cumple los criterios de aceptación de su historia de usuario ([historias.md](docs/historias.md)).
+2. Sus filas del plan de pruebas se corrieron y tienen estado, fecha y quién las corrió.
+3. Muestra estado de carga y un mensaje de error escrito por el equipo, no un texto técnico.
+4. Respeta la matriz de permisos ([permisos.md](docs/permisos.md)), probado con inspector y con jefe de turno.
+5. Está en `main` y funciona en bitacora-ito.vercel.app desde un teléfono.
+6. No tiene Issues abiertos que bloqueen el flujo principal.
+
+Lo que no la cumple no se presenta.
 
 ## Stack tecnológico
 
@@ -169,5 +196,7 @@ Equipo N.º 1, modalidad online.
 - [Prueba de usuarios: diseño, perfiles, plan de levantamiento y sesión piloto](docs/prueba-usuarios.md)
 - [Pauta de validación](docs/pauta-validacion.md)
 - [Robustecimiento funcional: reglas, mensajes y pruebas de rotura](docs/robustecimiento.md)
+- [Matriz de permisos](docs/permisos.md) · [Checklist de riesgos de seguridad](docs/riesgos.md)
+- [Pruebas y calidad del MVP: plan de pruebas, prueba entre pares y backlog](docs/pruebas/)
 - [Evidencia de la prueba de usuarios (Drive restringido)](https://drive.google.com/drive/folders/1tUrYn61Pu5rgfOUttUz2DBbsO1Ho4Enc?usp=sharing)
 - [Espacio del proyecto en Notion](https://app.notion.com/p/Grupo-1-08f498f17d47828ca35e8193cb6cd76c)
