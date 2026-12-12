@@ -36,6 +36,11 @@ El tipo de solución dominante es la **automatización**, sostenida por una capa
 
 ## Estado actual
 
+**Versión 5: seguridad y pruebas del MVP (semanas 10 y 11, publicada en Vercel el 12-12-2026).**
+
+- **Ingreso con clave propia:** cada persona escribe su usuario y su clave. La base de datos entrega a cada rol solo lo que le corresponde ([permisos.md](docs/permisos.md)) y el envío al mandante exige la sesión de un jefe de turno. Las 5 pruebas de seguridad pasan ([riesgos.md](docs/riesgos.md)).
+- **Correcciones de las pruebas de la semana 11:** aviso «¿Salir sin guardar?», «Parte entregada al jefe de turno» después de firmar, aviso «Este reporte lo armó la app» al jefe, etiqueta «Elige el clima del turno», calendario con símbolos ✓ ✗ – y, con el micrófono bloqueado, la app pasa a «Escribir». El detalle está en [Pruebas y calidad del MVP](#pruebas-y-calidad-del-mvp-semana-11).
+
 **Versión 4: avance funcional robustecido (publicada en Vercel el 27-11-2026).** El registro de avance, lo que más usa el inspector, ahora valida lo que entra, avisa con mensajes propios cuando algo falla y resistió los intentos de rotura:
 
 - **Operación principal:** crear, leer y editar registros, y **quitar con borrado lógico**: lo quitado pasa a «Quitados de esta área» y se puede restaurar mientras el reporte siga editable.
@@ -76,15 +81,19 @@ La aplicación está publicada en Vercel y se genera también como APK para Andr
 | Análisis ético, de sostenibilidad e impacto | 7 | Entregado |
 | Consolidación por el jefe de turno, firma del inspector y semáforo (PoC del flujo principal) | 8 | Entregado |
 | Diseño de la prueba de usuarios y sesión piloto | 9 | Entregado |
-| Prueba de usuarios: sesión 2 y cierre con resultados | 10 | Entregado |
-| Mejoras de la prueba de usuarios aplicadas en la app (versión 3) | 11 | Entregado |
-| Avance funcional robustecido: reglas, mensajes, borrado lógico y pruebas de rotura (versión 4) | 12 | Entregado |
-| Pruebas y calidad del MVP: plan de pruebas, registro de bugs, prueba entre pares y backlog | 11 | En curso |
+| Prueba de usuarios: sesión 2 y cierre con resultados | 9 | Entregado |
+| Prueba de concepto desplegada: arquitectura y despliegue en vista previa y producción | 9 | Entregado (falta el video) |
+| Mejoras de la prueba de usuarios aplicadas en la app (versión 3) | 9 | Entregado |
+| Avance funcional robustecido: reglas, mensajes, borrado lógico y pruebas de rotura (versión 4) | 9 | Entregado |
+| Seguridad, privacidad y permisos: clave propia, matriz de permisos y checklist de riesgos | 10 | Entregado |
+| Pruebas y calidad del MVP: plan de pruebas, registro de bugs, prueba entre pares y backlog | 11 | Entregado |
 | MVP validado con inspectores | 12 | Pendiente |
 
 ## Pruebas y calidad del MVP (semana 11)
 
 **Corrida 1 (07-12-2026):** de 22 pruebas, **18 pasan y 4 fallan**. Ninguna falla bloquea el flujo principal: el recorrido completo (el inspector registra y firma, el jefe de turno consolida y envía, y el correo llega con el PDF) funcionó en un teléfono.
+
+**Corrida 2 (12-12-2026):** se corrigieron los 6 hallazgos (H1 a H6) y sus pruebas ahora pasan en bitacora-ito.vercel.app. Los Issues #27 a #32 están cerrados.
 
 | Qué | Dónde |
 |---|---|
@@ -93,9 +102,9 @@ La aplicación está publicada en Vercel y se genera también como APK para Andr
 | Prueba entre pares (sábado 12-12, con el Grupo 2) | [docs/pruebas/prueba-entre-pares.md](docs/pruebas/prueba-entre-pares.md) |
 | Backlog de correcciones en tres montones | [docs/pruebas/backlog.md](docs/pruebas/backlog.md) |
 
-**Backlog (resumen).** Se corrige ahora: H2 (se pierde lo escrito al salir sin guardar), H1 (aviso «pendiente de envío» después de firmar) y H5 (falta el aviso «Este reporte lo armó la app» al jefe). Queda pendiente: H4 (mensaje con el micrófono bloqueado) y H3 (calendario solo por color). Limitaciones conocidas: claves antiguas de Supabase activas por el APK, borrado lógico solo en el teléfono y registros de prueba antiguos.
+**Backlog (resumen).** Corregidos y verificados el 12-12: H2 (se perdía lo escrito al salir sin guardar), H1 (aviso «pendiente de envío» después de firmar), H5 (faltaba el aviso «Este reporte lo armó la app» al jefe), H4 (mensaje con el micrófono bloqueado), H3 (calendario solo por color) y H6 (clima del turno). No se implementa: H7 (el jefe edita el reporte), por decisión de diseño. Limitaciones conocidas: claves antiguas de Supabase activas por el APK, borrado lógico solo en el teléfono y registros de prueba antiguos.
 
-**Prueba entre pares (12-12-2026, Grupo 2).** El otro grupo completó el flujo de punta a punta sin ayuda. Dejó 2 hallazgos: H6 (no queda claro que el clima del turno lo elige el inspector), que se corrige ahora, y H7 (el jefe quiere editar el reporte antes de enviarlo), que no se implementa por decisión de diseño: lo firmado por el inspector no se edita, para que el informe mantenga su credibilidad ante el mandante y su valor como evidencia. Registro completo en [docs/pruebas/prueba-entre-pares.md](docs/pruebas/prueba-entre-pares.md).
+**Prueba entre pares (12-12-2026, Grupo 2).** El otro grupo completó el flujo de punta a punta sin ayuda. Dejó 2 hallazgos: H6 (no queda claro que el clima del turno lo elige el inspector), que ya está corregido, y H7 (el jefe quiere editar el reporte antes de enviarlo), que no se implementa por decisión de diseño: lo firmado por el inspector no se edita, para que el informe mantenga su credibilidad ante el mandante y su valor como evidencia. Registro completo en [docs/pruebas/prueba-entre-pares.md](docs/pruebas/prueba-entre-pares.md).
 
 ### Definición de terminado
 
@@ -157,6 +166,12 @@ bitacora-ito/
 │   ├── prueba-usuarios.md   Diseño de la prueba, perfiles, plan y sesión piloto
 │   ├── pauta-validacion.md  Pauta que se lee en cada sesión
 │   ├── robustecimiento.md   Reglas, mensajes y pruebas de rotura (versión 4)
+│   ├── arquitectura/        Diagrama de la prueba de concepto
+│   ├── despliegue.md        Producción y vista previa en Vercel
+│   ├── permisos.md          Matriz de permisos por rol
+│   ├── riesgos.md           Checklist de riesgos de seguridad
+│   ├── seguridad/           Capturas de las pruebas de seguridad
+│   ├── pruebas/             Plan de pruebas, prueba entre pares, backlog y evidencias
 │   └── manual-instalacion.md
 ├── src/                     Código de la aplicación
 ├── public/                  Archivos estáticos y plantilla Excel del catálogo
@@ -198,6 +213,8 @@ Equipo N.º 1, modalidad online.
 - [Prueba de usuarios: diseño, perfiles, plan de levantamiento y sesión piloto](docs/prueba-usuarios.md)
 - [Pauta de validación](docs/pauta-validacion.md)
 - [Robustecimiento funcional: reglas, mensajes y pruebas de rotura](docs/robustecimiento.md)
+- [Arquitectura de la prueba de concepto](docs/arquitectura/README.md) · [Despliegue: producción y vista previa](docs/despliegue.md)
+- Video del flujo principal: *(enlace pendiente)*
 - [Matriz de permisos](docs/permisos.md) · [Checklist de riesgos de seguridad](docs/riesgos.md)
 - [Pruebas y calidad del MVP: plan de pruebas, prueba entre pares y backlog](docs/pruebas/)
 - [Evidencia de la prueba de usuarios (Drive restringido)](https://drive.google.com/drive/folders/1tUrYn61Pu5rgfOUttUz2DBbsO1Ho4Enc?usp=sharing)

@@ -46,4 +46,4 @@ Todo lo encontrado se reparte en tres montones, más un pedido que no se impleme
 
 Cada hallazgo es un Issue con su ficha (título, dónde, pasos, resultado esperado y obtenido, evidencia y estado). Al corregirlo se vuelve a correr **el plan completo** (corrida 2) y el Issue se cierra solo cuando su fila pasa.
 
-**Corrida 2 (12-12):** las filas 3, 13, 19, 20 y 22 ya pasan (H2, H4, H1, H5 y H3), y H6 se verificó en pantalla. Los 6 hallazgos corregidos (H1 a H6) están verificados y sus Issues se pueden cerrar; H7 no se implementa, por decisión de diseño (sección 4). Falta repetir el resto del plan antes de la evaluación.
+**Corrida 2 (12-12):** las filas 3, 13, 19, 20 y 22 ya pasan (H2, H4, H1, H5 y H3), y H6 se verificó en pantalla. Los 6 hallazgos corregidos (H1 a H6) están verificados y sus Issues (#27 a #32) están cerrados. H7 no se implementa, por decisión de diseño (sección 4); su Issue #33 se cerró como «no se implementa». Falta repetir el resto del plan antes de la evaluación.

@@ -82,9 +82,9 @@ El aviso del dictado está anotado en el prototipo de Figma (P2). La declaració
 |---|---|---|---|---|
 | El inspector firma su parte sin revisarla | Mitigar | Antes de firmar ve el resumen de su parte y debe marcar la declaración | Equipo | Semana 12 |
 | El jefe de turno envía sin revisar el consolidado | Mitigar | Aprobación solo desde la vista previa del PDF; aviso si faltan partes | Equipo | Semana 12 |
-| La clave de la maqueta es la misma para todos (1234), así que la firma no prueba quién firmó | Mitigar | Cuentas reales con clave personal (Supabase Auth) | Equipo | Antes del piloto |
-| Los datos en la nube se pueden leer con la llave pública de la app (acceso de maqueta) | Mitigar | Reglas de acceso por usuario y rol en Supabase | Equipo | Antes del piloto |
-| Las fotos quedan accesibles con un enlace público | Mitigar | Dejar privado el almacenamiento de fotos | Equipo | Antes del piloto |
+| La clave de la maqueta es la misma para todos (1234), así que la firma no prueba quién firmó | Mitigar | Cuentas reales con clave personal (Supabase Auth) | Equipo | Hecho en la semana 10 |
+| Los datos en la nube se pueden leer con la llave pública de la app (acceso de maqueta) | Mitigar | Reglas de acceso por usuario y rol en Supabase | Equipo | Hecho en la semana 10 |
+| Las fotos quedan accesibles con un enlace público | Mitigar | Dejar privado el almacenamiento de fotos | Equipo | Hecho en la semana 10 |
 | El GPS o el semáforo se usan para vigilar o presionar al inspector | Evitar | Sin seguimiento continuo de ubicación; el semáforo solo cuenta partes firmadas | Empresa ITO | Semana 13 |
 | El dictado falla con el ruido de faena | Aceptar | Siempre se puede escribir | Equipo | Semana 12 |
 | Nadie mantiene la app al terminar el curso | Transferir | Traspasar las cuentas a un responsable de la empresa | Equipo y empresa | Semana 13 |

@@ -485,28 +485,28 @@ Pedido del profesor guía: un turno tiene varios inspectores y el mandante recib
 | | |
 |---|---|
 | **Rol** | Inspector, jefe de turno o administrador |
-| **Acción** | Elegir mi nombre de la lista de usuarios del contrato y escribir mi clave |
+| **Acción** | Escribir mi usuario y mi clave propia *(desde la semana 10)* |
 | **Beneficio** | Ver solo lo que me corresponde y que lo registrado quede a mi nombre |
 
 **Escenario principal**
 
 - **Dado** que el administrador me cargó en el catálogo del contrato,
-- **cuando** elijo mi nombre en la lista, escribo mi clave y toco «Entrar»,
+- **cuando** escribo mi usuario y mi clave y toco «Entrar»,
 - **entonces** la app abre la pantalla de mi rol: el inspector su turno, el jefe la consolidación y el administrador el catálogo, y no me deja abrir las pantallas de otro rol.
 
 **Escenario alternativo · clave incorrecta**
 
 - **Dado** que escribí mal la clave,
 - **cuando** toco «Entrar»,
-- **entonces** la app avisa «La clave no es correcta» y no entra.
+- **entonces** la app avisa «Usuario o clave incorrectos.» y no entra.
 
 **Escenario alternativo · usuario recién agregado**
 
-- **Dado** que el administrador me agregó hoy en el Excel,
-- **cuando** abro la app con señal,
-- **entonces** la pantalla de ingreso descarga el catálogo nuevo y mi nombre aparece en la lista.
+- **Dado** que el administrador me agregó hoy en el Excel y me entregó mi usuario y mi clave,
+- **cuando** abro la app con señal y los escribo,
+- **entonces** la app me deja entrar con mi rol.
 
-> En la maqueta la clave es la misma para todos (1234). En producción se usaría Supabase Auth. Al tocar «Cerrar sesión» (en Ajustes), la app sube primero lo registrado y vuelve al ingreso.
+> Desde la semana 10 cada persona tiene su propia clave, revisada por Supabase Auth; la clave común de la maqueta ya no existe ([permisos.md](permisos.md)). La pantalla de ingreso no muestra la lista de nombres. Al tocar «Cerrar sesión» (en Ajustes), la app sube primero lo registrado y vuelve al ingreso.
 
 ## HU-12 · Cerrar y firmar mi parte del turno *(nueva, semana 8)*
 

@@ -14,8 +14,8 @@ Cinco pruebas revisan si la [matriz de permisos](permisos.md) se cumple de verda
 | N.º | Prueba | Resultado esperado | Diagnóstico (02-12-2026) | Resultado final | Responsable | Próxima acción |
 |---|---|---|---|---|---|---|
 | 1 | Entrar sin sesión | No entra | ⚠️ A medias | ✅ Pasa | Equipo | Ninguna: control activo |
-| 2 | Cambiar lo ajeno | Ve lo del otro, pero no lo cambia | ❌ Falla en la base | ✅ Pasa | Equipo | Probar en la app con dos teléfonos (semana 11) |
-| 3 | Sin botón | Bloqueado en la pantalla y en la base | ❌ Falla en la base y en el servidor | ✅ Pasa (pantalla y base) | Equipo | Probar `/api/enviar` como inspector (semana 11) |
+| 2 | Cambiar lo ajeno | Ve lo del otro, pero no lo cambia | ❌ Falla en la base | ✅ Pasa | Equipo | Revisado en la semana 11 (prueba 16): en la app no hay pantalla para cambiar lo ajeno |
+| 3 | Sin botón | Bloqueado en la pantalla y en la base | ❌ Falla en la base y en el servidor | ✅ Pasa (pantalla y base) | Equipo | Hecho en la semana 11 (prueba 18): `/api/enviar` rechaza al inspector |
 | 4 | Claves en el código | No hay claves; la clave nueva funciona | ✅ Pasa (falta rotar) | ✅ Pasa: clave rotada | Equipo | Apagar las claves antiguas (legacy) cuando no haya APK que las use |
 | 5 | Datos mínimos | Cada dato tiene uso y plazo | ⚠️ Sobra el correo | ✅ Pasa | Equipo | Borrar los datos de prueba al cierre del curso |
 
@@ -52,7 +52,7 @@ Cinco pruebas revisan si la [matriz de permisos](permisos.md) se cumple de verda
 | **Cómo se hace** | a) Entrar como inspector y escribir `/jefe` y `/admin` en la dirección. b) Pedir datos a Supabase sin pasar por la app, con solo la clave pública (sección 3). c) Llamar a `/api/enviar` como inspector. |
 | **Resultado esperado** | a) La pantalla rechaza la ruta. b) La base devuelve una lista vacía o un error de permiso. c) El servidor responde 401 o 403 y no envía correo. |
 | **Diagnóstico** | ❌ **Falla en la base y en el servidor.** a) La pantalla de `/admin` sí rechaza a otro rol. b) Con la clave pública, que va dentro de la app, se leen todas las tablas. c) `/api/enviar` solo revisa un código (`x-bitacora-token`) que también va dentro de la app, así que no sabe quién envía. |
-| **Resultado final** | ✅ **Pasa en pantalla y base (04-12-2026).** a) Jorge (inspector) escribe `/jefe` y la app lo devuelve a su inicio. b) Sin sesión (rol `anon`) la base responde «permission denied for table registro»; los archivos `fotos` y `reportes` son privados. c) `/api/enviar` no se probó como inspector (pendiente). Evidencia: [06](seguridad/06-sin-boton-pantalla.png), [07](seguridad/07-sin-boton-base.png). |
+| **Resultado final** | ✅ **Pasa en pantalla y base (04-12-2026).** a) Jorge (inspector) escribe `/jefe` y la app lo devuelve a su inicio. b) Sin sesión (rol `anon`) la base responde «permission denied for table registro»; los archivos `fotos` y `reportes` son privados. c) Probado en la semana 11 (prueba 18 del [plan de pruebas](pruebas/plan-de-pruebas.xlsx), 07-12-2026): un inspector llama a `/api/enviar`, el servidor lo rechaza y no sale correo. Evidencia: [06](seguridad/06-sin-boton-pantalla.png), [07](seguridad/07-sin-boton-base.png), [prueba 18](pruebas/evidencias/prueba18-inspector-envia-403.png). |
 | **Evidencia** | `06-sin-boton-pantalla.png`, `07-sin-boton-base.png` |
 | **Si falla** | Si la base responde con datos, revisar RLS. Si el servidor envía, revisar la verificación de sesión y rol en `/api/enviar`. |
 
@@ -115,7 +115,7 @@ Riesgos que quedan aunque las pruebas pasen. Cada uno tiene una salida: mitigar,
 | Riesgo | Salida | Acción | Responsable | Revisión |
 |---|---|---|---|---|
 | Clave secreta de Supabase sin rotar desde octubre | Mitigar | ✅ Hecho el 04-12-2026: clave nueva en Vercel y la antigua borrada | Equipo | Cerrado |
-| Claves antiguas (legacy anon y service_role) siguen activas en Supabase | Aceptar por ahora | La app web ya no las usa (revisado en los registros), pero el APK del teléfono puede usarlas. Apagarlas cuando se compile un APK nuevo o se deje de usar el antiguo | Equipo | Semana 11 |
+| Claves antiguas (legacy anon y service_role) siguen activas en Supabase | Aceptar por ahora | La app web ya no las usa (revisado en los registros), pero el APK del teléfono puede usarlas. Apagarlas cuando se compile un APK nuevo o se deje de usar el antiguo | Equipo | Al compilar un APK nuevo |
 | 24 registros de prueba sin firmar tienen descripción de menos de 5 caracteres (datos antiguos) | Aceptar | Son datos de prueba; la regla de 0003 impide editarlos. Se borran al cierre del curso | Equipo | Cierre del curso |
 | Las pruebas de seguridad se hacen sobre producción | Mitigar | Entorno de pruebas con su propia base (proyecto o branch de Supabase) conectado a la vista previa de `dev` | Equipo | Antes de la migración 0004 |
 | Las fotos tienen enlace público | Mitigar | Archivos `fotos` privados y enlaces firmados de corta duración | Equipo | Migración 0004 |
