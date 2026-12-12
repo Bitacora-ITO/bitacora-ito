@@ -2,6 +2,8 @@
 // P2 · Registrar avance (HU-02 y HU-04): foto, GPS, empresa, descripción dictada o escrita, sin actividad.
 // Prueba de usuarios (hallazgo 3): el interruptor pregunta «¿Hoy NO hubo trabajos en esta área?», explica cuándo
 // usarlo y se apaga solo al escribir una descripción; si ya hay texto escrito, pide confirmar antes de activarlo.
+// Semana 11 (H2, prueba 3): si hay fotos o texto sin guardar, avisa antes de salir (botón «Turno», atrás del
+// teléfono o del navegador, y al cerrar la pestaña).
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { db } from "@/lib/db";
@@ -59,6 +61,10 @@ function Registrar() {
   const [error, setError] = useState<string>();
   /** Último registro quitado en esta pantalla, para ofrecer «Restaurar» de inmediato. */
   const [recienQuitado, setRecienQuitado] = useState<string>();
+  /** H2: hoja «¿Salir sin guardar?». */
+  const [confirmarSalir, setConfirmarSalir] = useState(false);
+  /** H2: hay una entrada extra en el historial que ataja el «atrás» del teléfono. */
+  const ataja = useRef(false);
 
   useEffect(() => {
     let vivo = true;
@@ -97,6 +103,50 @@ function Registrar() {
     obtenerUbicacion().then((u) => vivo && setUbic(u)).catch(() => vivo && setUbic(null));
     return () => { vivo = false; };
   }, []);
+
+  // H2: hay cambios sin guardar si cambió la descripción o las fotos respecto de lo que se abrió.
+  const sinGuardar = !!base && base.editable && !guardando && (base.editando
+    ? descripcion !== base.editando.descripcion || fotos.length !== base.fotosEditando.length
+    : descripcion.trim() !== "" || fotos.length > 0);
+
+  useEffect(() => {
+    if (!sinGuardar) return;
+    // Cerrar o recargar la pestaña: el navegador muestra su propio aviso.
+    const antesDeCerrar = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    // «Atrás» del teléfono o del navegador: se agrega una entrada al historial; al volver sobre ella se avisa.
+    const alVolver = () => {
+      ataja.current = false;
+      setConfirmarSalir(true);
+    };
+    if (!ataja.current) { window.history.pushState(window.history.state, "", window.location.href); ataja.current = true; }
+    window.addEventListener("beforeunload", antesDeCerrar);
+    window.addEventListener("popstate", alVolver);
+    return () => {
+      window.removeEventListener("beforeunload", antesDeCerrar);
+      window.removeEventListener("popstate", alVolver);
+    };
+  }, [sinGuardar]);
+
+  function volverAlTurno() {
+    if (sinGuardar) { setConfirmarSalir(true); return; }
+    irAlTurno();
+  }
+
+  /** Vuelve al turno; si existe la entrada que ataja el «atrás», la reemplaza para no dejarla en el historial. */
+  function irAlTurno() {
+    if (ataja.current) { ataja.current = false; router.replace("/"); } else router.push("/");
+  }
+
+  function seguirEditando() {
+    setConfirmarSalir(false);
+    if (!ataja.current) { window.history.pushState(window.history.state, "", window.location.href); ataja.current = true; }
+  }
+
+  function salirSinGuardar() {
+    setConfirmarSalir(false);
+    setDescripcion(""); setFotos([]);
+    irAlTurno();
+  }
 
   const { datos: registros = [] } = useConsulta(
     () => db.registros.where("areaTurnoId").equals(atId).sortBy("registradoEn"), [atId],
@@ -162,7 +212,7 @@ function Registrar() {
         latitud: lat, longitud: lng, registroId: base.editando?.id,
       });
       refrescar();
-      router.push("/");
+      irAlTurno();
     } catch (e) {
       setError(mensaje(e));
       setGuardando(false);
@@ -181,7 +231,7 @@ function Registrar() {
         </>
       }
     >
-      <Encabezado volver={{ texto: "Turno", href: "/" }} titulo={base.area.nombre} />
+      <Encabezado volver={{ texto: "Turno", onClick: volverAlTurno }} titulo={base.area.nombre} />
 
       {!base.editable && <Aviso tono="gris" titulo="El reporte de hoy ya fue aprobado o enviado.">No se puede modificar.</Aviso>}
       {intento && faltan > 0 && (
@@ -269,6 +319,14 @@ function Registrar() {
             Lo quitado no aparece en el reporte ni se sube a la nube. Se puede restaurar mientras el reporte siga editable.
           </p>
         </>
+      )}
+
+      {confirmarSalir && (
+        <HojaInferior titulo="¿Salir sin guardar?" onCerrar={seguirEditando}>
+          <p style={{ margin: 0 }}>Tienes fotos o texto sin guardar en {base.area.nombre}. Si sales ahora, se pierden.</p>
+          <button className={s.botonPrimario} onClick={seguirEditando}>Seguir editando</button>
+          <button className={s.botonSecundario} style={{ color: "var(--rojo)" }} onClick={salirSinGuardar}>Salir sin guardar</button>
+        </HojaInferior>
       )}
 
       {confirmarSin && (
