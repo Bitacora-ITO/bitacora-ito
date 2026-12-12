@@ -6,6 +6,8 @@ import c from "./calendario.module.css";
 export interface CeldaDia {
   clase: keyof typeof c | string;
   punto?: boolean;
+  /** Semana 11 (H3): símbolo además del color (✓ enviado, ✗ no entregado, – descanso). */
+  simbolo?: string;
   tocable: boolean;
   etiqueta: string;
 }
@@ -34,6 +36,7 @@ export default function Calendario({ anio, mes0, celda, onTocar }: {
           >
             {Number(dia.slice(8))}
             {info.punto && <span className={c.punto} aria-hidden="true" />}
+            {info.simbolo && <span className={c.simbolo} aria-hidden="true">{info.simbolo}</span>}
           </button>
         );
       })}

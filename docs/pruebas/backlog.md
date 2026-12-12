@@ -8,17 +8,17 @@ Todo lo encontrado se reparte en tres montones, más una mejora futura. Ninguna 
 
 | Orden | Hallazgo | Prueba | Por qué ahora | Estado |
 |---|---|---|---|---|
-| 1 | **H2** · Al salir de «Registrar avance» sin guardar se pierde lo escrito y no avisa | Fila 3 | El inspector pierde trabajo hecho en terreno | Corregido (12-12): si hay fotos o texto sin guardar, pregunta «¿Salir sin guardar?» al tocar «Turno» o «atrás». Falta corrida 2 |
-| 2 | **H1** · Después de firmar, el inspector ve «pendiente de envío» aunque su parte ya se entregó | Observación (fila 19) | Confunde: hace creer que la parte no llegó. Es un cambio de texto | Corregido (12-12): dice «Parte entregada al jefe de turno» (o «falta que llegue» si no hay señal). Falta corrida 2 |
-| 3 | **H5** · La vista previa del jefe no muestra el aviso «Este reporte lo armó la app» | Fila 20 | Compromiso de [ética](../etica.md) contra aprobar sin leer. Es un cambio chico | Corregido (12-12): aviso sobre el PDF, antes de «Aprobar y enviar al mandante». Falta corrida 2 |
-| 4 | **H6** · No queda claro si el clima del turno lo elige el inspector o la app | Prueba entre pares | Confundió al otro grupo. Es un cambio de texto: «Elige el clima del turno» | Corregido (12-12): la etiqueta dice «Elige el clima del turno». Falta confirmarlo con usuarios |
+| 1 | **H2** · Al salir de «Registrar avance» sin guardar se pierde lo escrito y no avisa | Fila 3 | El inspector pierde trabajo hecho en terreno | Corregido y verificado (12-12, corrida 2: fila 3 pasa). Pregunta «¿Salir sin guardar?» si hay fotos o texto sin guardar · [captura](evidencias/corrida2-H2-salir-sin-guardar.png) |
+| 2 | **H1** · Después de firmar, el inspector ve «pendiente de envío» aunque su parte ya se entregó | Observación (fila 19) | Confunde: hace creer que la parte no llegó. Es un cambio de texto | Corregido y verificado (12-12, corrida 2: fila 19 pasa). Dice «Parte entregada al jefe de turno» · [firmada](evidencias/corrida2-H1-parte-firmada.png), [entregada](evidencias/corrida2-H1-parte-entregada.png) |
+| 3 | **H5** · La vista previa del jefe no muestra el aviso «Este reporte lo armó la app» | Fila 20 | Compromiso de [ética](../etica.md) contra aprobar sin leer. Es un cambio chico | Corregido y verificado (12-12, corrida 2: fila 20 pasa). Aviso sobre el PDF, antes de aprobar · [captura](evidencias/corrida2-H5-aviso-armo-la-app.png) |
+| 4 | **H6** · No queda claro si el clima del turno lo elige el inspector o la app | Prueba entre pares | Confundió al otro grupo. Es un cambio de texto: «Elige el clima del turno» | Corregido y verificado (12-12): la etiqueta dice «Elige el clima del turno» · [captura](evidencias/corrida2-H6-clima-corregido.png) |
 
 ## 2. Queda pendiente
 
-| Hallazgo | Prueba | Por qué espera |
-|---|---|---|
-| **H4** · Con el micrófono bloqueado, el dictado pide «vuelve a intentarlo» en vez de pasar a escribir | Fila 13 | No bloquea: siempre se puede escribir |
-| **H3** · El calendario del historial distingue los días solo por color | Fila 22 | Tiene leyenda de colores; agregar símbolos es mejora de accesibilidad |
+| Hallazgo | Prueba | Por qué espera | Estado |
+|---|---|---|---|
+| **H4** · Con el micrófono bloqueado, el dictado pide «vuelve a intentarlo» en vez de pasar a escribir | Fila 13 | No bloquea: siempre se puede escribir | Se adelantó y se corrigió (12-12): dice «El micrófono está bloqueado…» y pasa sola a «Escribir». Falta verificar (corrida 2) |
+| **H3** · El calendario del historial distingue los días solo por color | Fila 22 | Tiene leyenda de colores; agregar símbolos es mejora de accesibilidad | Se adelantó y se corrigió (12-12): cada día lleva ✓ enviado, ✗ no entregado o – descanso, también en la leyenda. Falta verificar (corrida 2) |
 
 ## 3. Limitaciones conocidas
 
@@ -45,3 +45,5 @@ Todo lo encontrado se reparte en tres montones, más una mejora futura. Ninguna 
 ## Estado
 
 Cada hallazgo es un Issue con su ficha (título, dónde, pasos, resultado esperado y obtenido, evidencia y estado). Al corregirlo se vuelve a correr **el plan completo** (corrida 2) y el Issue se cierra solo cuando su fila pasa.
+
+**Corrida 2 (12-12):** las filas 3, 19 y 20 ya pasan (H2, H1 y H5), y H6 se verificó en pantalla. Sus 4 Issues (H2, H1, H5 y H6 #32) se pueden cerrar. H3 y H4 también se corrigieron el 12-12; falta verificarlos (filas 13 y 22). Falta repetir el resto del plan antes de la evaluación.
