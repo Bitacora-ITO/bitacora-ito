@@ -107,7 +107,7 @@ La app **no** usa la ubicación en segundo plano ni graba audio cuando no estás
 
 ## 5. Primer uso
 
-1. Abre **Bitácora ITO**. Elige tu nombre en la lista **Usuario**, escribe la **Clave** y toca **Entrar**. En la maqueta, la clave de todos es **1234**.
+1. Abre **Bitácora ITO**. Escribe tu **Usuario** y tu **Clave** propia (te las entrega el administrador del contrato) y toca **Entrar**.
 2. Tu rol define lo que ves:
    - **Inspector (ITO):** el turno día de hoy con sus áreas.
    - **Jefe de turno:** la consolidación del día.

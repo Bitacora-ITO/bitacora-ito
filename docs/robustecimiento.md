@@ -92,9 +92,9 @@ Se ejecutaron en la app con un navegador automático, en tamaño de teléfono (3
 
 | Pendiente | Por qué | Cuándo |
 |---|---|---|
-| Capa servidor para los registros | Exige crear la ruta en Vercel, cambiar la sincronización y cerrar las escrituras directas a Supabase | Semana 10 (permisos) |
-| Conservar lo quitado también en la nube | Exige una columna nueva y cambiar la sincronización y la consolidación del jefe de turno | Semana 10 |
-| Clave de ingreso única (`1234`) y permisos abiertos de la maqueta | Cualquiera con la clave pública de la app puede leer y escribir la base | Semana 10, con Supabase Auth |
+| Capa servidor para los registros | Exige crear la ruta en Vercel, cambiar la sincronización y cerrar las escrituras directas a Supabase | Semana 10: se resolvió de otra forma. Las escrituras directas se cerraron con reglas por rol en la base ([permisos.md](permisos.md)) |
+| Conservar lo quitado también en la nube | Exige una columna nueva y cambiar la sincronización y la consolidación del jefe de turno | Sigue pendiente: limitación conocida ([backlog](pruebas/backlog.md#3-limitaciones-conocidas)) |
+| Clave de ingreso única (`1234`) y permisos abiertos de la maqueta | Cualquiera con la clave pública de la app puede leer y escribir la base | Resuelto en la semana 10: clave propia con Supabase Auth y reglas por rol ([riesgos.md](riesgos.md)) |
 
 ## 6. Archivos modificados
 

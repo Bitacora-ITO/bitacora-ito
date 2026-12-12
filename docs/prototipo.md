@@ -180,7 +180,7 @@ Los estados también están en las otras pantallas donde importan: P1 vacío (01
   - 1 unidad de espaciado: 8 px, con márgenes de 16 px.
 
   El Historial suma el verde 2E9E5B para «enviado».
-- **Estado con palabra y color:** «Con registro», «Pendiente», «Sin actividad», «Por sincronizar», «En el turno», «Enviado» y «No entregado» siempre van escritos, no solo pintados. El calendario tiene leyenda.
+- **Estado con palabra y color:** «Con registro», «Pendiente», «Sin actividad», «Por sincronizar», «En el turno», «Enviado» y «No entregado» siempre van escritos, no solo pintados. El calendario tiene leyenda y, desde la semana 11, cada día lleva ✓, ✗ o –.
 - **Accesibilidad (WCAG 2.2, criterio 2.5.8):** objetivos táctiles de 44 px o más, sobre el mínimo de 24 × 24, pensando en uso con guantes. Las filas de la lista de áreas miden 43 px y cada día del calendario, 44 px.
 - **Patrones conocidos (Ley de Jakob):** retorno arriba a la izquierda, lista con flecha, botón principal abajo y calendario mensual de lunes a domingo.
 - **Números grandes y no gráficos** en el resumen de P4 («5 áreas», «2 alertas») y en el resumen del mes del Historial («5 enviados», «1 no entregado», «7 descanso»).
@@ -276,3 +276,19 @@ La [prueba de usuarios](prueba-usuarios.md#6-cierre-de-la-prueba) (11 y 18 de no
 - **Solo cambia el PDF «bitácora»**, que es el que envía el jefe de turno. La réplica del formato del mandante se mantiene.
 
 **Validación:** el set de pruebas automáticas recorrió el flujo completo con datos inventados, sin envío de correo.
+
+## 8. Cambios de las semanas 10 y 11 (solo en la app)
+
+Estos cambios están en la app publicada. El prototipo en Figma se mantiene en la versión 3.
+
+| Pantalla | Cambio | Origen |
+|---|---|---|
+| Ingreso | Cada persona escribe su usuario y su clave propia; ya no hay lista de nombres | [Seguridad, semana 10](permisos.md) |
+| P2 Registrar avance | Aviso «¿Salir sin guardar?» si hay texto o fotos sin guardar | H2, [plan de pruebas](pruebas/backlog.md) |
+| P2 Registrar avance | Con el micrófono bloqueado, avisa y pasa sola a «Escribir» | H4 |
+| Parte firmada | Dice «Parte entregada al jefe de turno» | H1 |
+| Vista previa del jefe | Aviso «Este reporte lo armó la app» antes de aprobar | H5 |
+| P1 Turno y consolidación | Etiqueta «Elige el clima del turno» | H6, [prueba entre pares](pruebas/prueba-entre-pares.md) |
+| Historial | Cada día del calendario lleva ✓, ✗ o –, también en la leyenda | H3 |
+
+**Decisión:** el jefe de turno no edita el reporte consolidado (H7). Lo firmado por el inspector no se edita; el detalle está en el [backlog](pruebas/backlog.md#4-no-se-implementa-decisión-de-diseño).

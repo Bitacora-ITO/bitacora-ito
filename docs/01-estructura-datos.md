@@ -7,6 +7,7 @@
 **Datos personales:** la finalidad, quién ve y cuánto se conserva cada dato personal están en la [ficha de tratamiento de datos](etica.md#2-ficha-de-tratamiento-de-datos-personales) (semana 7).
 **Actualización:** 20 de octubre de 2026 (versión 2). Recoge las observaciones del profesor guía: las áreas se eligen de una lista y el PDF se previsualiza. Suma además el historial con rol de turnos (ver §9).
 **Actualización:** 4 de noviembre de 2026 (semana 8). Varios inspectores por turno, firma de cada parte y un solo reporte consolidado que envía el jefe de turno (ver §10). Donde una regla antigua cambió, se indica junto a ella.
+**Actualización:** 27 de noviembre (versión 4, ver §11) y 4 de diciembre de 2026 (semana 10, ver §12).
 
 ---
 
@@ -81,7 +82,7 @@ En palabras:
 |---|---|---|---|
 | `id` | uuid | Sí | `9c1e…` |
 | `nombre` | texto | Sí | `Jorge Orellana S.` |
-| `correo` | texto | No *(opcional desde la semana 8)* | `jorellana@empresa.cl` |
+| `auth_id` | uuid (FK a la cuenta de Supabase Auth) | No *(semana 10)* | `a71d…` |
 | `rol` | enum (`inspector`, `jefatura`, `admin`) | Sí | `inspector` |
 | `contrato_id` | uuid (FK) | No *(semana 8)* | `4f77…` |
 | `activo` | booleano | Sí | `true` |
@@ -377,3 +378,12 @@ Migración `supabase/migrations/0003_reglas_registro.sql`, aplicada en Supabase 
 **Quitar y restaurar (borrado lógico)**
 
 «Quitar» ya no borra el registro: lo pasa, con sus fotos, a la lista «Quitados de esta área» del teléfono, con la hora en que se quitó. Desde ahí se puede **restaurar** mientras el reporte siga editable. Lo quitado no se cuenta en el turno, no sale en el PDF y no se sube a la nube. Conservar esa marca también en la nube queda pendiente.
+
+## 12. Cambios de la semana 10 (seguridad y permisos)
+
+Migración `supabase/migrations/0004_permisos_rls.sql`, aplicada en Supabase el 04-12-2026. El detalle está en [permisos.md](permisos.md) y [riesgos.md](riesgos.md).
+
+1. `usuario` suma `auth_id`, que la une con la cuenta de Supabase Auth de cada persona. Cada uno entra con su usuario y su clave propia.
+2. `usuario` pierde `correo`: la app no lo necesita (datos mínimos, Ley 21.719).
+3. Las 13 tablas reemplazan las reglas abiertas de la maqueta por reglas por rol (RLS): sin sesión no se lee nada, el inspector solo cambia lo propio y el jefe de turno solo ve lo firmado.
+4. Los archivos `fotos` y `reportes` quedan privados.
