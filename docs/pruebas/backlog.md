@@ -2,7 +2,7 @@
 
 **Proyecto:** Bitácora - ITO · **Fecha:** 7 y 12 de diciembre de 2026 · **Fuente:** [plan de pruebas](plan-de-pruebas.xlsx) (corrida 1), [prueba entre pares](prueba-entre-pares.md) y [Issues del repositorio](https://github.com/Bitacora-ITO/bitacora-ito/issues)
 
-Todo lo encontrado se reparte en tres montones, más una mejora futura. Ninguna falla de la corrida 1 ni de la [prueba entre pares](prueba-entre-pares.md) (12-12) bloquea el flujo principal.
+Todo lo encontrado se reparte en tres montones, más un pedido que no se implementa por decisión de diseño. Ninguna falla de la corrida 1 ni de la [prueba entre pares](prueba-entre-pares.md) (12-12) bloquea el flujo principal.
 
 ## 1. Se corrige ahora
 
@@ -29,21 +29,21 @@ Todo lo encontrado se reparte en tres montones, más una mejora futura. Ninguna 
 | El inspector no ve en pantalla los registros de sus compañeros | La base lo permite ([permisos.md](../permisos.md)), pero no hay pantalla. No afecta el flujo principal |
 | 24 registros de prueba antiguos tienen descripción de menos de 5 caracteres | Datos de prueba; se borran al cierre del curso |
 
-## 4. Mejora futura
+## 4. No se implementa (decisión de diseño)
 
-| Hallazgo | Fuente | Por qué no se hace ahora |
+| Hallazgo | Fuente | Decisión |
 |---|---|---|
-| **H7** · El jefe de turno quiere editar el reporte consolidado antes de enviarlo | Prueba entre pares | Choca con una regla vigente: [permisos.md](../permisos.md) dice que lo firmado por el inspector no se edita, tampoco el jefe. Cambiarla toca permisos, base de datos y PDF; se deja para la próxima versión |
+| **H7** · El jefe de turno quiere editar el reporte consolidado antes de enviarlo | Prueba entre pares · Issue #33 | No se implementa. Lo firmado por el inspector no se edita, tampoco el jefe ([permisos.md](../permisos.md)) |
 
-**Diseño propuesto para H7 (con trazabilidad):**
+**Por qué:**
 
-1. Lo que firmó el inspector **no se borra**: queda guardado tal cual.
-2. La edición del jefe se guarda como **versión nueva**, con quién, cuándo y qué cambió.
-3. El PDF dice **«Editado por el jefe de turno»**.
-4. El inspector **recibe un aviso** de que su parte fue editada.
+1. **Credibilidad ante el mandante.** El informe vale porque refleja lo que el inspector vio en terreno. Si otro puede cambiarlo, el mandante puede dudar de todos los informes.
+2. **Responsabilidad de la firma.** Quien firma responde por el contenido. Si el jefe edita, no queda claro quién responde por cada dato.
+3. **Separación de funciones (control interno).** Quien registra no debe ser quien modifica, ni al revés.
+4. **Evidencia ante reclamos.** En minería, el informe ITO respalda ante multas, reclamos contractuales o accidentes. Un registro editable pierde valor como evidencia.
 
 ## Estado
 
 Cada hallazgo es un Issue con su ficha (título, dónde, pasos, resultado esperado y obtenido, evidencia y estado). Al corregirlo se vuelve a correr **el plan completo** (corrida 2) y el Issue se cierra solo cuando su fila pasa.
 
-**Corrida 2 (12-12):** las filas 3, 13, 19, 20 y 22 ya pasan (H2, H4, H1, H5 y H3), y H6 se verificó en pantalla. Los 6 hallazgos corregidos (H1 a H6) están verificados y sus Issues se pueden cerrar; H7 queda como mejora futura. Falta repetir el resto del plan antes de la evaluación.
+**Corrida 2 (12-12):** las filas 3, 13, 19, 20 y 22 ya pasan (H2, H4, H1, H5 y H3), y H6 se verificó en pantalla. Los 6 hallazgos corregidos (H1 a H6) están verificados y sus Issues se pueden cerrar; H7 no se implementa, por decisión de diseño (sección 4). Falta repetir el resto del plan antes de la evaluación.

@@ -95,7 +95,7 @@ La aplicación está publicada en Vercel y se genera también como APK para Andr
 
 **Backlog (resumen).** Se corrige ahora: H2 (se pierde lo escrito al salir sin guardar), H1 (aviso «pendiente de envío» después de firmar) y H5 (falta el aviso «Este reporte lo armó la app» al jefe). Queda pendiente: H4 (mensaje con el micrófono bloqueado) y H3 (calendario solo por color). Limitaciones conocidas: claves antiguas de Supabase activas por el APK, borrado lógico solo en el teléfono y registros de prueba antiguos.
 
-**Prueba entre pares (12-12-2026, Grupo 2).** El otro grupo completó el flujo de punta a punta sin ayuda. Dejó 2 hallazgos: H6 (no queda claro que el clima del turno lo elige el inspector), que se corrige ahora, y H7 (el jefe quiere editar el reporte antes de enviarlo), que queda como mejora futura porque hoy lo firmado no se edita. Registro completo en [docs/pruebas/prueba-entre-pares.md](docs/pruebas/prueba-entre-pares.md).
+**Prueba entre pares (12-12-2026, Grupo 2).** El otro grupo completó el flujo de punta a punta sin ayuda. Dejó 2 hallazgos: H6 (no queda claro que el clima del turno lo elige el inspector), que se corrige ahora, y H7 (el jefe quiere editar el reporte antes de enviarlo), que no se implementa por decisión de diseño: lo firmado por el inspector no se edita, para que el informe mantenga su credibilidad ante el mandante y su valor como evidencia. Registro completo en [docs/pruebas/prueba-entre-pares.md](docs/pruebas/prueba-entre-pares.md).
 
 ### Definición de terminado
 

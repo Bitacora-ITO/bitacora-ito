@@ -33,11 +33,11 @@
 
 | N.º | Hallazgo | Rol | Severidad | Issue | Montón |
 |---|---|---|---|---|---|
-| **H6** | No queda claro si el clima del turno lo elige el inspector o la app lo completa sola | Inspector | Entorpece | Por crear | Se corrige ahora |
-| **H7** | El jefe de turno no puede editar el reporte consolidado antes de enviarlo (recomendación) | Jefe de turno | Mejora, no es falla | Por crear | Mejora futura |
+| **H6** | No queda claro si el clima del turno lo elige el inspector o la app lo completa sola | Inspector | Entorpece | #32 | Se corrige ahora (corregido y verificado 12-12) |
+| **H7** | El jefe de turno no puede editar el reporte consolidado antes de enviarlo (recomendación) | Jefe de turno | Pedido, no es falla | #33 | No se implementa (decisión de diseño) |
 
 - **H6.** En la pantalla Turno, los botones Despejado / Nublado / Lluvia no dicen que los elige el inspector. Tuvo la duda, pero eligió el clima. Se corrige con un cambio de texto: «Elige el clima del turno».
-- **H7.** En la vista previa del PDF el jefe solo puede «Volver» o «Aprobar y enviar al mandante». Pidió poder corregir el reporte como control interno. Hoy es una decisión de diseño ([permisos.md](../permisos.md): lo firmado no se edita), por eso queda para la próxima versión. La propuesta está en el [backlog](backlog.md#4-mejora-futura).
+- **H7.** En la vista previa del PDF el jefe solo puede «Volver» o «Aprobar y enviar al mandante». Pidió poder corregir el reporte como control interno. No se implementa: lo firmado por el inspector no se edita ([permisos.md](../permisos.md)), para cuidar la credibilidad del informe ante el mandante, la responsabilidad de quien firma, la separación de funciones y su valor como evidencia. Detalle en el [backlog](backlog.md#4-no-se-implementa-decisión-de-diseño).
 
 **Consulta aclarada (no es hallazgo):** preguntó si la app se puede usar desde el celular; se le aclaró que sí.
 
