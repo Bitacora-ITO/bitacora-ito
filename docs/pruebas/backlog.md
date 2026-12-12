@@ -6,12 +6,12 @@ Todo lo encontrado se reparte en tres montones, más una mejora futura. Ninguna 
 
 ## 1. Se corrige ahora
 
-| Orden | Hallazgo | Prueba | Por qué ahora |
-|---|---|---|---|
-| 1 | **H2** · Al salir de «Registrar avance» sin guardar se pierde lo escrito y no avisa | Fila 3 | El inspector pierde trabajo hecho en terreno |
-| 2 | **H1** · Después de firmar, el inspector ve «pendiente de envío» aunque su parte ya se entregó | Observación | Confunde: hace creer que la parte no llegó. Es un cambio de texto |
-| 3 | **H5** · La vista previa del jefe no muestra el aviso «Este reporte lo armó la app» | Fila 19 | Compromiso de [ética](../etica.md) contra aprobar sin leer. Es un cambio chico |
-| 4 | **H6** · No queda claro si el clima del turno lo elige el inspector o la app | Prueba entre pares | Confundió al otro grupo. Es un cambio de texto: «Elige el clima del turno» |
+| Orden | Hallazgo | Prueba | Por qué ahora | Estado |
+|---|---|---|---|---|
+| 1 | **H2** · Al salir de «Registrar avance» sin guardar se pierde lo escrito y no avisa | Fila 3 | El inspector pierde trabajo hecho en terreno | Corregido (12-12): si hay fotos o texto sin guardar, pregunta «¿Salir sin guardar?» al tocar «Turno» o «atrás». Falta corrida 2 |
+| 2 | **H1** · Después de firmar, el inspector ve «pendiente de envío» aunque su parte ya se entregó | Observación (fila 19) | Confunde: hace creer que la parte no llegó. Es un cambio de texto | Corregido (12-12): dice «Parte entregada al jefe de turno» (o «falta que llegue» si no hay señal). Falta corrida 2 |
+| 3 | **H5** · La vista previa del jefe no muestra el aviso «Este reporte lo armó la app» | Fila 20 | Compromiso de [ética](../etica.md) contra aprobar sin leer. Es un cambio chico | Corregido (12-12): aviso sobre el PDF, antes de «Aprobar y enviar al mandante». Falta corrida 2 |
+| 4 | **H6** · No queda claro si el clima del turno lo elige el inspector o la app | Prueba entre pares | Confundió al otro grupo. Es un cambio de texto: «Elige el clima del turno» | Corregido (12-12): la etiqueta dice «Elige el clima del turno». Falta confirmarlo con usuarios |
 
 ## 2. Queda pendiente
 

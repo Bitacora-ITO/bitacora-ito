@@ -155,17 +155,27 @@ function Turno() {
         </p>
       ) : null}
 
+      {/* Semana 11 (H1): antes decía «Reporte aprobado, pendiente de envío» (texto de la v1) aunque la parte ya
+          se había entregado al jefe de turno. */}
       {!editable && (
-        <Aviso tono={reporte.estado === "enviado" ? "verde" : "ambar"} icono={<IcoCheck />}
-          titulo={reporte.estado === "enviado"
-            ? `Reporte enviado${envio?.enviadoEn ? ` ${hora(envio.enviadoEn)}` : ""}`
-            : "Reporte aprobado, pendiente de envío"}>
-          {reporte.estado === "enviado" ? "El reporte enviado no se edita." : "Se enviará solo al detectar señal."}
-        </Aviso>
+        reporte.estado === "enviado" ? (
+          <Aviso tono="verde" icono={<IcoCheck />} titulo={`Reporte enviado${envio?.enviadoEn ? ` ${hora(envio.enviadoEn)}` : ""}`}>
+            El reporte enviado no se edita.
+          </Aviso>
+        ) : reporte.estado === "entregado" && pendientes === 0 ? (
+          <Aviso tono="verde" icono={<IcoCheck />} titulo="Parte entregada al jefe de turno">
+            Tu parte ya no se edita. El jefe de turno arma el reporte y lo envía al mandante.
+          </Aviso>
+        ) : (
+          <Aviso tono="ambar" icono={<IcoCheck />} titulo="Parte firmada, falta que llegue al jefe de turno">
+            Se entrega sola al detectar señal.
+          </Aviso>
+        )
       )}
 
-      <p className={p.etiquetaClima}>Clima del turno</p>
-      <Segmentado discreto etiqueta="Clima del turno" opciones={OPC_CLIMA} valor={reporte.climaTurno}
+      {/* Semana 11 (H6, prueba entre pares): no quedaba claro que el clima lo elige el inspector. */}
+      <p className={p.etiquetaClima}>Elige el clima del turno</p>
+      <Segmentado discreto etiqueta="Elige el clima del turno" opciones={OPC_CLIMA} valor={reporte.climaTurno}
         onChange={(v) => cambiarClima("climaTurno", v)} deshabilitado={!editable} />
       <p className={p.etiquetaClima}>Proyección de mañana</p>
       <Segmentado discreto etiqueta="Proyección de mañana" opciones={OPC_CLIMA} valor={reporte.climaProyeccion}

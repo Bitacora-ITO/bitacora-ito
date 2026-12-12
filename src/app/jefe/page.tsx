@@ -267,6 +267,10 @@ export default function Jefe() {
           <b>Vista previa · Reporte {numeroCorto(consolidacion.correlativo)}</b>
           <span className={s.textoSuave}>Pág. {pagina.actual} de {pagina.total}</span>
         </div>
+        {/* Semana 11 (H5): compromiso de docs/etica.md contra aprobar sin leer. */}
+        <Aviso tono="ambar" icono={<IcoAlerta />} titulo="Este reporte lo armó la app">
+          Lo armó con los registros de los inspectores. Revísalo antes de aprobar.
+        </Aviso>
         <div className={`${c.visor} ${enviando ? s.atenuado : ""}`}><VistaPreviaPdf pdf={pdf} alCambiarPagina={alCambiarPagina} /></div>
       </Pantalla>
     );
@@ -302,8 +306,8 @@ export default function Jefe() {
           <div className={c.numero}><b>{t.fotos}</b><span>{t.fotos === 1 ? "foto" : "fotos"}</span></div>
         </div>
 
-        <Etiqueta derecha={climaDef ? `Más repetido: ${CLIMA[climaDef].toLowerCase()}` : undefined}>Clima del turno</Etiqueta>
-        <Segmentado etiqueta="Clima del turno" opciones={OPC_CLIMA} valor={consolidacion.climaTurno}
+        <Etiqueta derecha={climaDef ? `Más repetido: ${CLIMA[climaDef].toLowerCase()}` : undefined}>Elige el clima del turno</Etiqueta>
+        <Segmentado etiqueta="Elige el clima del turno" opciones={OPC_CLIMA} valor={consolidacion.climaTurno}
           onChange={(v) => setClima((x) => ({ ...x, turno: v }))} deshabilitado={generando} />
         <Etiqueta>Proyección de mañana</Etiqueta>
         <Segmentado etiqueta="Proyección de mañana" opciones={OPC_CLIMA} valor={consolidacion.climaProyeccion}
