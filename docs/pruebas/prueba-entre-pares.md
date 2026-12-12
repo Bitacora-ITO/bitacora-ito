@@ -1,14 +1,15 @@
 # Prueba entre pares · Sábado 12 de diciembre de 2026
 
-**Proyecto:** Bitácora - ITO · **Grupo que prueba:** _(completar)_ · **Lugar:** clase presencial
-**Objetivo:** comprobar que una persona que no construyó la app completa el turno de punta a punta sin ayuda. **Tiempo:** 30 minutos.
+**Proyecto:** Bitácora - ITO · **Grupo que prueba:** Grupo 2 (Vicente Elgueta) · **Lugar:** clase en línea, 15:00 h
+**Dónde se probó:** bitacora-ito.vercel.app, en el navegador, con un usuario de inspector y uno de jefe de turno.
+**Objetivo:** comprobar que una persona que no construyó la app completa el turno de punta a punta sin ayuda.
 
 ## Terreno repartido
 
 | Grupo | Prueba | Qué |
 |---|---|---|
-| Grupo _(completar)_ | Bitácora - ITO | _Flujo completo de punta a punta_ o _bordes y casos límite_ (completar el que tocó) |
-| Bitácora - ITO | Sistema de _(completar)_ | El otro terreno |
+| Grupo 2 | Bitácora - ITO | Flujo completo de punta a punta |
+| Bitácora - ITO | Sistema del Grupo 2 | Bordes y casos límite |
 
 ## Reglas
 
@@ -28,10 +29,28 @@
 
 ## Resultado de la sesión
 
-| N.º | Hallazgo (título de la ficha) | Lo anotó | Issue | Montón |
-|---|---|---|---|---|
-| 1 | _(completar después del sábado)_ | | | |
+**El Grupo 2 completó el flujo de punta a punta sin ayuda:** el inspector registró y firmó, y el jefe de turno consolidó, revisó el PDF y lo envió; el correo llegó con el PDF. Ninguna tarea quedó bloqueada.
 
-**Lo que funcionó según el otro grupo:** _(completar)_
+| N.º | Hallazgo | Rol | Severidad | Issue | Montón |
+|---|---|---|---|---|---|
+| **H6** | No queda claro si el clima del turno lo elige el inspector o la app lo completa sola | Inspector | Entorpece | Por crear | Se corrige ahora |
+| **H7** | El jefe de turno no puede editar el reporte consolidado antes de enviarlo (recomendación) | Jefe de turno | Mejora, no es falla | Por crear | Mejora futura |
 
-**Fichas originales:** fotos de las fichas en [evidencias/](evidencias/).
+- **H6.** En la pantalla Turno, los botones Despejado / Nublado / Lluvia no dicen que los elige el inspector. Tuvo la duda, pero eligió el clima. Se corrige con un cambio de texto: «Elige el clima del turno».
+- **H7.** En la vista previa del PDF el jefe solo puede «Volver» o «Aprobar y enviar al mandante». Pidió poder corregir el reporte como control interno. Hoy es una decisión de diseño ([permisos.md](../permisos.md): lo firmado no se edita), por eso queda para la próxima versión. La propuesta está en el [backlog](backlog.md#4-mejora-futura).
+
+**Consulta aclarada (no es hallazgo):** preguntó si la app se puede usar desde el celular; se le aclaró que sí.
+
+## Lo que funcionó según el otro grupo
+
+- Poder **cambiar el turno** si se equivocó en la primera selección.
+- Las **advertencias**, por ejemplo revisar cada sección antes de firmar.
+- El **dictado por voz**: lo probó dos veces y funcionó bien.
+- El **aviso de clave errónea** al ingresar con una clave equivocada.
+- Marcar un **área «sin actividad»**, firmar y que la parte llegue al jefe.
+- El **flujo del jefe de turno**: semáforo, consolidación, vista previa y envío.
+- La **descripción de los registros y las alertas**, y la explicación de cada botón y sección.
+
+**Conclusión del grupo:** no plantearon mejoras obligatorias; las pruebas se hicieron sin inconvenientes.
+
+**Evidencia:** capturas en [evidencias/](evidencias/) (`H6-pares-clima-del-turno.png`, `H7-pares-vista-previa-jefe.png`, `pares-reporte-enviado.png`).
