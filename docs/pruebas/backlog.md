@@ -17,8 +17,8 @@ Todo lo encontrado se reparte en tres montones, más una mejora futura. Ninguna 
 
 | Hallazgo | Prueba | Por qué espera | Estado |
 |---|---|---|---|
-| **H4** · Con el micrófono bloqueado, el dictado pide «vuelve a intentarlo» en vez de pasar a escribir | Fila 13 | No bloquea: siempre se puede escribir | Se adelantó y se corrigió (12-12): dice «El micrófono está bloqueado…» y pasa sola a «Escribir». Falta verificar (corrida 2) |
-| **H3** · El calendario del historial distingue los días solo por color | Fila 22 | Tiene leyenda de colores; agregar símbolos es mejora de accesibilidad | Se adelantó y se corrigió (12-12): cada día lleva ✓ enviado, ✗ no entregado o – descanso, también en la leyenda. Falta verificar (corrida 2) |
+| **H4** · Con el micrófono bloqueado, el dictado pide «vuelve a intentarlo» en vez de pasar a escribir | Fila 13 | No bloquea: siempre se puede escribir | Se adelantó: corregido y verificado (12-12, corrida 2: fila 13 pasa). Dice «El micrófono está bloqueado…» y pasa sola a «Escribir» · [captura](evidencias/corrida2-H4-microfono-bloqueado.png) |
+| **H3** · El calendario del historial distingue los días solo por color | Fila 22 | Tiene leyenda de colores; agregar símbolos es mejora de accesibilidad | Se adelantó: corregido y verificado (12-12, corrida 2: fila 22 pasa). Cada día lleva ✓, ✗ o –, también en la leyenda · [captura](evidencias/corrida2-H3-calendario-simbolos.png) |
 
 ## 3. Limitaciones conocidas
 
@@ -46,4 +46,4 @@ Todo lo encontrado se reparte en tres montones, más una mejora futura. Ninguna 
 
 Cada hallazgo es un Issue con su ficha (título, dónde, pasos, resultado esperado y obtenido, evidencia y estado). Al corregirlo se vuelve a correr **el plan completo** (corrida 2) y el Issue se cierra solo cuando su fila pasa.
 
-**Corrida 2 (12-12):** las filas 3, 19 y 20 ya pasan (H2, H1 y H5), y H6 se verificó en pantalla. Sus 4 Issues (H2, H1, H5 y H6 #32) se pueden cerrar. H3 y H4 también se corrigieron el 12-12; falta verificarlos (filas 13 y 22). Falta repetir el resto del plan antes de la evaluación.
+**Corrida 2 (12-12):** las filas 3, 13, 19, 20 y 22 ya pasan (H2, H4, H1, H5 y H3), y H6 se verificó en pantalla. Los 6 hallazgos corregidos (H1 a H6) están verificados y sus Issues se pueden cerrar; H7 queda como mejora futura. Falta repetir el resto del plan antes de la evaluación.
