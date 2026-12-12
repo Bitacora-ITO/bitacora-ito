@@ -198,6 +198,9 @@ let detenerActual: (() => Promise<void>) | null = null;
  * Dicta en español (es-CL). `alParcial` recibe el texto mientras se habla.
  * Devuelve el texto final, o null si se cancela o no hay permiso.
  */
+/** Semana 11 (H4): el micrófono está bloqueado; reintentar no sirve, hay que escribir. */
+export const MICROFONO_BLOQUEADO = "microfono-bloqueado";
+
 export async function dictar(alParcial?: (texto: string) => void): Promise<string | null> {
   if (!enNavegador()) return null;
   if (detenerActual) await detenerDictado();
@@ -217,8 +220,9 @@ async function dictarNativo(alParcial?: (texto: string) => void): Promise<string
     if (!(await SpeechRecognition.available()).available) return null;
     let permiso = await SpeechRecognition.checkPermissions();
     if (permiso.speechRecognition !== "granted") permiso = await SpeechRecognition.requestPermissions();
-    if (permiso.speechRecognition !== "granted") return null;
-  } catch {
+    if (permiso.speechRecognition !== "granted") throw new Error(MICROFONO_BLOQUEADO);
+  } catch (e) {
+    if (e instanceof Error && e.message === MICROFONO_BLOQUEADO) throw e;
     return null;
   }
 
@@ -282,7 +286,7 @@ function reconocedorWeb(): (new () => ReconocedorWeb) | null {
 function dictarWeb(alParcial?: (texto: string) => void): Promise<string | null> {
   const Clase = reconocedorWeb();
   if (!Clase) return Promise.resolve(null);
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const rec = new Clase();
     rec.lang = IDIOMA_DICTADO;
     rec.continuous = true; // sigue escuchando hasta que el inspector toque «detener»
@@ -305,7 +309,8 @@ function dictarWeb(alParcial?: (texto: string) => void): Promise<string | null> 
     rec.onend = () => {
       if (detenerActual === parar) detenerActual = null;
       const t = final.trim();
-      resolve(cancelado || !t ? null : t);
+      if (cancelado) reject(new Error(MICROFONO_BLOQUEADO));
+      else resolve(t ? t : null);
     };
     const parar = async () => rec.stop();
     detenerActual = parar;

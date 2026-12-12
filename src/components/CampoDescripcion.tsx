@@ -1,7 +1,7 @@
 "use client";
 // Descripción dictada o escrita, con «Repetir dictado» (HU-02, dictado defectuoso por ruido de faena).
 import { useEffect, useRef, useState } from "react";
-import { detenerDictado, dictar, puedeDictar } from "@/lib/nativo";
+import { MICROFONO_BLOQUEADO, detenerDictado, dictar, puedeDictar } from "@/lib/nativo";
 import { cx, MensajeError, Segmentado, estilos as s } from "./ui";
 import { IcoMicrofono } from "./iconos";
 import { largoTexto } from "@/lib/reglas";
@@ -60,8 +60,12 @@ export default function CampoDescripcion({ id, valor, onChange, origen, onOrigen
       }
     } catch (e) {
       console.warn("Dictado:", e);
-      setAviso("No se pudo usar el dictado. Escribe la descripción.");
+      // Semana 11 (H4): con el micrófono bloqueado no se invita a reintentar: se pasa a «Escribir».
+      setAviso(e instanceof Error && e.message === MICROFONO_BLOQUEADO
+        ? "El micrófono está bloqueado, por eso no se puede dictar. Escribe la descripción (o permite el micrófono en los ajustes)."
+        : "No se pudo usar el dictado. Escribe la descripción.");
       onOrigen("escrito");
+      setTimeout(() => area.current?.focus(), 0);
     } finally {
       setEscuchando(false);
     }

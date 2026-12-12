@@ -9,6 +9,9 @@
   position: absolute; top: 3px; right: 4px; width: 8px; height: 8px; border-radius: 50%;
   background: var(--teal); border: 1.5px solid #fff;
 }
+.simbolo {
+  position: absolute; bottom: 1px; right: 5px; font-size: 12px; font-weight: 800; line-height: 1.2;
+}
 .enviado { background: var(--verde); color: #fff; font-weight: 700; }
 .no_entregado { background: var(--rojo); color: #fff; font-weight: 700; }
 .descanso { background: var(--descanso); color: #6b7785; }

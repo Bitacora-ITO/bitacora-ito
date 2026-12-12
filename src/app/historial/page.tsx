@@ -14,6 +14,9 @@ import { Cargando, Encabezado, Pantalla, estilos as s } from "@/components/ui";
 import { IcoAtras, IcoFlecha } from "@/components/iconos";
 import h from "./historial.module.css";
 
+/** Semana 11 (H3): cada día se distingue también por símbolo, no solo por color (accesibilidad, docs/etica.md). */
+const SIMBOLO: Partial<Record<EstadoDia, string>> = { enviado: "✓", no_entregado: "✗", descanso: "–" };
+
 const ETIQUETA: Record<EstadoDia, string> = {
   enviado: "Entregado o enviado", no_entregado: "No entregado", descanso: "Descanso", hoy: "Hoy",
   programado: "Turno programado", descanso_futuro: "Descanso programado",
@@ -73,6 +76,7 @@ function Historial() {
           return {
             clase: esHoy && e === "enviado" ? "hoyEnviado" : e,
             punto: esInicioTurno(dia, rol),
+            simbolo: SIMBOLO[e],
             tocable: e === "enviado" || e === "no_entregado" || e === "hoy",
             etiqueta: `${ETIQUETA[e]}${esHoy && e === "enviado" ? ", hoy" : ""}${esInicioTurno(dia, rol) ? ", inicio de turno" : ""}`,
           };
@@ -84,9 +88,9 @@ function Historial() {
       />
 
       <div className={c.leyenda}>
-        <span><i className={c.muestra} style={{ background: "var(--verde)" }} /> Enviado</span>
-        <span><i className={c.muestra} style={{ background: "var(--rojo)" }} /> No entregado</span>
-        <span><i className={c.muestra} style={{ background: "var(--descanso)" }} /> Descanso</span>
+        <span><i className={c.muestra} style={{ background: "var(--verde)" }} /> ✓ Enviado</span>
+        <span><i className={c.muestra} style={{ background: "var(--rojo)" }} /> ✗ No entregado</span>
+        <span><i className={c.muestra} style={{ background: "var(--descanso)" }} /> – Descanso</span>
         <span><i className={c.muestra} style={{ background: "var(--teal)", borderRadius: "50%" }} /> Inicio de turno</span>
         <span><i className={c.muestra} style={{ boxShadow: "inset 0 0 0 2px var(--teal)" }} /> Hoy</span>
         <span><i className={c.muestra} style={{ border: "1.5px dashed #b9c2ca" }} /> Programado</span>
