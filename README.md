@@ -82,7 +82,7 @@ La aplicación está publicada en Vercel y se genera también como APK para Andr
 | Consolidación por el jefe de turno, firma del inspector y semáforo (PoC del flujo principal) | 8 | Entregado |
 | Diseño de la prueba de usuarios y sesión piloto | 9 | Entregado |
 | Prueba de usuarios: sesión 2 y cierre con resultados | 9 | Entregado |
-| Prueba de concepto desplegada: arquitectura y despliegue en vista previa y producción | 9 | Entregado (falta el video) |
+| Prueba de concepto desplegada: arquitectura y despliegue en vista previa y producción | 9 | Entregado |
 | Mejoras de la prueba de usuarios aplicadas en la app (versión 3) | 9 | Entregado |
 | Avance funcional robustecido: reglas, mensajes, borrado lógico y pruebas de rotura (versión 4) | 9 | Entregado |
 | Seguridad, privacidad y permisos: clave propia, matriz de permisos y checklist de riesgos | 10 | Entregado |
@@ -214,7 +214,10 @@ Equipo N.º 1, modalidad online.
 - [Pauta de validación](docs/pauta-validacion.md)
 - [Robustecimiento funcional: reglas, mensajes y pruebas de rotura](docs/robustecimiento.md)
 - [Arquitectura de la prueba de concepto](docs/arquitectura/README.md) · [Despliegue: producción y vista previa](docs/despliegue.md)
-- Video del flujo principal: *(enlace pendiente)*
+- Video del flujo principal: recorrido completo en la versión publicada (inspector registra y firma; jefe de turno consolida y envía)
+  
+https://github.com/user-attachments/assets/d31c7336-11f3-41f0-bdcc-3f35a99a950f
+
 - [Matriz de permisos](docs/permisos.md) · [Checklist de riesgos de seguridad](docs/riesgos.md)
 - [Pruebas y calidad del MVP: plan de pruebas, prueba entre pares y backlog](docs/pruebas/)
 - [Evidencia de la prueba de usuarios (Drive restringido)](https://drive.google.com/drive/folders/1tUrYn61Pu5rgfOUttUz2DBbsO1Ho4Enc?usp=sharing)
